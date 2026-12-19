@@ -1,0 +1,6 @@
+{ Definicoes comuns do componente de calculo }
+{$IFDEF DEBUG}
+{$DEFINE CALC_LOG}
+{$ENDIF}
+{$DEFINE CALC_PRECISAO_ALTA}
+{$IFNDEF CPUX64}{$DEFINE CALC_ASM_X86}{$ENDIF}

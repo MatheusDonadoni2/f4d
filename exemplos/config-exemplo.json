@@ -1,0 +1,63 @@
+{
+  "$schema": "formatador-config.schema.json",
+  "format": "formatador-delphi-sql",
+  "version": 1,
+  "name": "Padrão",
+  "delphi": {
+    "indentation": {
+      "indent_size": 2,
+      "use_tabs": true,
+      "continuation_indent": 0,
+      "indent_case_labels": true,
+      "case_begin_aligned": false,
+      "indent_visibility": false,
+      "indent_nested_routines": true
+    },
+    "spaces": {
+      "space_around_operators": true,
+      "space_around_assign": true,
+      "space_after_comma": true,
+      "space_before_colon": false,
+      "space_after_colon": true,
+      "space_before_paren_after_keywords": true,
+      "space_before_trailing_comment": 1
+    },
+    "line_breaks": {
+      "keep_user_breaks": false,
+      "begin_style": "always",
+      "break_between_statements": true,
+      "break_after_section_keyword": true,
+      "uses_one_per_line": false,
+      "max_blank_lines": 1,
+      "blank_line_before_routine": true,
+      "wrap_column": 120,
+      "wrap_call_args_one_per_line": true,
+      "wrap_signature_params_by_type": true
+    },
+    "blocks": {
+      "always_begin_end": true,
+      "blank_line_before_blocks": true,
+      "blank_line_after_blocks": true,
+      "anonymous_method_layout": "expanded",
+      "begin_end_case_branches": true
+    },
+    "capitalization": {
+      "keyword_case": "lower",
+      "directive_case": "lower",
+      "type_case": "canonical",
+      "constant_case": "upper"
+    },
+    "alignment": {
+      "align_declarations": false,
+      "align_assignments": false,
+      "align_trailing_comments": false
+    },
+    "comments": {
+      "directives_at_column_zero": true
+    },
+    "file": {
+      "line_ending": "auto",
+      "final_newline": true
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Normaliza os arquivos de texto do projeto.
+* text=auto
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+
+# Exceção (vem depois para valer): os exemplos e os dados dos testes dependem dos bytes exatos
+# (codificação e fim de linha), então o Git não pode converter nada neles.
+exemplos/** -text
+tests/data/** -text

@@ -1,0 +1,605 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Configuração do Formatador Delphi/SQL",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "formatador-delphi-sql"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "name": {
+      "type": "string"
+    },
+    "delphi": {
+      "type": "object",
+      "properties": {
+        "indentation": {
+          "type": "object",
+          "description": "Indentação",
+          "properties": {
+            "indent_size": {
+              "description": "Tamanho da indentação. Espaços por nível.",
+              "default": 2,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "use_tabs": {
+              "description": "Usar TAB. Indentar com TAB em vez de espaços.",
+              "default": false,
+              "type": "boolean"
+            },
+            "continuation_indent": {
+              "description": "Indentação de continuação (níveis). Níveis extras nas linhas que continuam uma instrução.",
+              "default": 1,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "indent_case_labels": {
+              "description": "Indentar rótulos do case. Rótulos do case ficam um nível dentro de 'case'.",
+              "default": true,
+              "type": "boolean"
+            },
+            "case_begin_aligned": {
+              "description": "begin do ramo do case alinhado ao rótulo. Ligado: '1:' e o 'begin' ficam no mesmo nível (também no 'else'), e o corpo um nível dentro. Desligado: o 'begin' fica um nível dentro do rótulo. Vale quando o 'begin' vai para linha própria.",
+              "default": true,
+              "type": "boolean"
+            },
+            "indent_visibility": {
+              "description": "Indentar private/public/…. Seções de visibilidade ficam um nível dentro da classe.",
+              "default": false,
+              "type": "boolean"
+            },
+            "indent_nested_routines": {
+              "description": "Indentar rotinas aninhadas.",
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "spaces": {
+          "type": "object",
+          "description": "Espaços",
+          "properties": {
+            "space_around_operators": {
+              "description": "Espaço em volta de operadores. + - * / = <> < > and or…",
+              "default": true,
+              "type": "boolean"
+            },
+            "space_around_assign": {
+              "description": "Espaço em volta de :=.",
+              "default": true,
+              "type": "boolean"
+            },
+            "space_after_comma": {
+              "description": "Espaço depois da vírgula.",
+              "default": true,
+              "type": "boolean"
+            },
+            "space_before_colon": {
+              "description": "Espaço antes de ':'.",
+              "default": false,
+              "type": "boolean"
+            },
+            "space_after_colon": {
+              "description": "Espaço depois de ':'.",
+              "default": true,
+              "type": "boolean"
+            },
+            "space_before_paren_after_keywords": {
+              "description": "Espaço entre palavra reservada e '('. Ex.: 'if (x)', 'while (y)', 'not (z)'.",
+              "default": true,
+              "type": "boolean"
+            },
+            "space_before_trailing_comment": {
+              "description": "Espaços antes de comentário no fim da linha.",
+              "default": 1,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16
+            }
+          },
+          "additionalProperties": false
+        },
+        "line_breaks": {
+          "type": "object",
+          "description": "Quebras de linha",
+          "properties": {
+            "keep_user_breaks": {
+              "description": "Manter quebras de linha existentes. Respeita as quebras que o autor colocou dentro de uma instrução.",
+              "default": true,
+              "type": "boolean"
+            },
+            "begin_style": {
+              "description": "Posição do 'begin' após then/do/else. Em nova linha: 'if x then' / 'begin'. Na mesma linha: 'if x then begin'.",
+              "default": "always",
+              "enum": [
+                "always",
+                "never",
+                "preserve"
+              ]
+            },
+            "break_between_statements": {
+              "description": "Uma instrução por linha.",
+              "default": true,
+              "type": "boolean"
+            },
+            "break_after_section_keyword": {
+              "description": "Quebra após var/const/type/uses.",
+              "default": true,
+              "type": "boolean"
+            },
+            "uses_one_per_line": {
+              "description": "Uma unit por linha no 'uses'.",
+              "default": false,
+              "type": "boolean"
+            },
+            "max_blank_lines": {
+              "description": "Máximo de linhas em branco seguidas.",
+              "default": 1,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "blank_line_before_routine": {
+              "description": "Linha em branco antes de cada procedure/function.",
+              "default": true,
+              "type": "boolean"
+            },
+            "wrap_column": {
+              "description": "Coluna de quebra automática (0 = desligada). Linhas maiores são quebradas após vírgulas.",
+              "default": 120,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400
+            },
+            "wrap_call_args_one_per_line": {
+              "description": "Um argumento por linha ao passar da coluna máxima. Se uma chamada passar da coluna de quebra, quebra depois do '(' e coloca cada argumento em uma linha, com o ')' em linha própria. Chamadas que cabem na linha não mudam. Um '(' que já tem quebra depois dele continua com um argumento por linha.",
+              "default": false,
+              "type": "boolean"
+            },
+            "wrap_signature_params_by_type": {
+              "description": "Parâmetros da assinatura por tipo ao passar da coluna máxima. Se a assinatura de um método passar da coluna de quebra, quebra depois do '(' e coloca cada grupo de parâmetros do mesmo tipo (o que termina em ';') em uma linha, com o ')' em linha própria. O formatador não junta nem separa parâmetros: usa os grupos como estão no código.",
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "blocks": {
+          "type": "object",
+          "description": "Blocos begin/end",
+          "properties": {
+            "always_begin_end": {
+              "description": "Sempre usar begin/end. Envolve em begin…end o corpo de uma única instrução de if/then, else, for, while, with e on…do. 'else if' continua encadeado e não é alterado.",
+              "default": false,
+              "type": "boolean"
+            },
+            "blank_line_before_blocks": {
+              "description": "Linha em branco antes de blocos. Separa do código anterior os blocos de várias linhas: for, while, with, if, try, case e repeat. Não coloca linha em branco logo depois de um begin/then/do, nem separa 'else' do seu 'if'.",
+              "default": false,
+              "type": "boolean"
+            },
+            "blank_line_after_blocks": {
+              "description": "Linha em branco depois de blocos. Separa do código seguinte os blocos de várias linhas (veja a opção anterior). Não afeta o último bloco antes de um 'end'.",
+              "default": false,
+              "type": "boolean"
+            },
+            "anonymous_method_layout": {
+              "description": "Métodos anônimos. Expandido: como argumento, o método começa em nova linha depois do '(' e o ')' fecha em linha própria; 'begin' e 'end' ficam alinhados com o cabeçalho.",
+              "default": "expanded",
+              "enum": [
+                "expanded",
+                "compact"
+              ]
+            },
+            "begin_end_case_branches": {
+              "description": "Também nos ramos do case. Envolve em begin…end também o corpo de cada ramo do case. Funciona de forma independente da opção acima.",
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "capitalization": {
+          "type": "object",
+          "description": "Capitalização",
+          "properties": {
+            "keyword_case": {
+              "description": "Palavras reservadas.",
+              "default": "lower",
+              "enum": [
+                "lower",
+                "upper",
+                "capitalize",
+                "preserve"
+              ]
+            },
+            "directive_case": {
+              "description": "Diretivas (override, virtual, …).",
+              "default": "lower",
+              "enum": [
+                "lower",
+                "upper",
+                "capitalize",
+                "preserve"
+              ]
+            },
+            "type_case": {
+              "description": "Tipos padrão (Integer, String, …).",
+              "default": "canonical",
+              "enum": [
+                "canonical",
+                "lower",
+                "upper",
+                "preserve"
+              ]
+            },
+            "constant_case": {
+              "description": "Constantes (True, False, nil).",
+              "default": "canonical",
+              "enum": [
+                "canonical",
+                "lower",
+                "upper",
+                "preserve"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "alignment": {
+          "type": "object",
+          "description": "Alinhamento",
+          "properties": {
+            "align_declarations": {
+              "description": "Alinhar tipos em declarações. Alinha os ':' de var/campos.",
+              "default": false,
+              "type": "boolean"
+            },
+            "align_assignments": {
+              "description": "Alinhar atribuições seguidas. Alinha os ':=' de linhas consecutivas.",
+              "default": false,
+              "type": "boolean"
+            },
+            "align_trailing_comments": {
+              "description": "Alinhar comentários no fim da linha.",
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "comments": {
+          "type": "object",
+          "description": "Comentários e diretivas",
+          "properties": {
+            "directives_at_column_zero": {
+              "description": "Diretivas de compilação na coluna 0. {$IFDEF}, {$ENDIF}… sozinhas na linha ficam coladas à esquerda.",
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "file": {
+          "type": "object",
+          "description": "Arquivo",
+          "properties": {
+            "line_ending": {
+              "description": "Fim de linha.",
+              "default": "auto",
+              "enum": [
+                "auto",
+                "crlf",
+                "lf"
+              ]
+            },
+            "final_newline": {
+              "description": "Terminar o arquivo com uma quebra de linha.",
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "sql": {
+      "type": "object",
+      "properties": {
+        "general": {
+          "type": "object",
+          "description": "Geral",
+          "properties": {
+            "dialect": {
+              "description": "Dialeto. Reservado para regras específicas de cada banco. Por enquanto não altera o resultado: [ ], ` `, GO e variáveis @ já são reconhecidos em qualquer dialeto.",
+              "default": "generic",
+              "enum": [
+                "generic",
+                "tsql",
+                "postgresql",
+                "mysql",
+                "oracle",
+                "sqlite",
+                "firebird"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "comments": {
+          "type": "object",
+          "description": "Comentários e diretivas",
+          "properties": {
+            "remove_comments": {
+              "description": "Remover comentários.",
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "casing": {
+          "type": "object",
+          "description": "Capitalização",
+          "properties": {
+            "keyword_case": {
+              "description": "Palavras reservadas.",
+              "default": "upper",
+              "enum": [
+                "upper",
+                "lower",
+                "capitalize",
+                "preserve"
+              ]
+            },
+            "function_case": {
+              "description": "Funções (COUNT, SUM, …).",
+              "default": "upper",
+              "enum": [
+                "upper",
+                "lower",
+                "capitalize",
+                "preserve"
+              ]
+            },
+            "datatype_case": {
+              "description": "Tipos de dados (INT, VARCHAR, …).",
+              "default": "upper",
+              "enum": [
+                "upper",
+                "lower",
+                "capitalize",
+                "preserve"
+              ]
+            },
+            "literal_case": {
+              "description": "NULL / TRUE / FALSE.",
+              "default": "upper",
+              "enum": [
+                "upper",
+                "lower",
+                "capitalize",
+                "preserve"
+              ]
+            },
+            "identifier_case": {
+              "description": "Identificadores (tabelas, colunas).",
+              "default": "preserve",
+              "enum": [
+                "upper",
+                "lower",
+                "capitalize",
+                "preserve"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "indentation": {
+          "type": "object",
+          "description": "Indentação",
+          "properties": {
+            "indent_size": {
+              "description": "Tamanho da indentação.",
+              "default": 4,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "use_tabs": {
+              "description": "Usar TAB.",
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "lists": {
+          "type": "object",
+          "description": "Listas e vírgulas",
+          "properties": {
+            "comma_position": {
+              "description": "Posição da vírgula.",
+              "default": "trailing",
+              "enum": [
+                "trailing",
+                "leading"
+              ]
+            },
+            "select_list_layout": {
+              "description": "Lista do SELECT.",
+              "default": "one_per_line",
+              "enum": [
+                "one_per_line",
+                "compact"
+              ]
+            },
+            "select_first_item_on_new_line": {
+              "description": "Primeiro item do SELECT em nova linha.",
+              "default": true,
+              "type": "boolean"
+            },
+            "list_clauses_one_per_line": {
+              "description": "GROUP BY / ORDER BY / SET: um item por linha.",
+              "default": true,
+              "type": "boolean"
+            },
+            "insert_columns_one_per_line": {
+              "description": "INSERT: colunas e VALUES um por linha.",
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "clauses": {
+          "type": "object",
+          "description": "Cláusulas, JOIN e condições",
+          "properties": {
+            "indent_joins": {
+              "description": "Indentar JOIN abaixo do FROM.",
+              "default": true,
+              "type": "boolean"
+            },
+            "on_new_line": {
+              "description": "ON em nova linha.",
+              "default": true,
+              "type": "boolean"
+            },
+            "logical_operator_position": {
+              "description": "AND / OR no início ou fim da linha.",
+              "default": "before",
+              "enum": [
+                "before",
+                "after"
+              ]
+            },
+            "indent_conditions": {
+              "description": "Indentar condições AND/OR.",
+              "default": true,
+              "type": "boolean"
+            },
+            "first_condition_on_new_line": {
+              "description": "Primeira condição do WHERE em nova linha.",
+              "default": false,
+              "type": "boolean"
+            },
+            "semicolon_on_new_line": {
+              "description": "';' em linha própria.",
+              "default": false,
+              "type": "boolean"
+            },
+            "blank_lines_between_statements": {
+              "description": "Linhas em branco entre comandos.",
+              "default": 1,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "dense_operators": {
+              "description": "Operadores sem espaços (a=b).",
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "parentheses": {
+          "type": "object",
+          "description": "Parênteses e subconsultas",
+          "properties": {
+            "expression_width": {
+              "description": "Largura máxima de expressão em uma linha. Parênteses/listas menores que isso ficam na mesma linha.",
+              "default": 60,
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 300
+            },
+            "closing_paren_new_line": {
+              "description": "')' de subconsulta em linha própria.",
+              "default": true,
+              "type": "boolean"
+            },
+            "space_inside_parentheses": {
+              "description": "Espaço dentro dos parênteses.",
+              "default": false,
+              "type": "boolean"
+            },
+            "space_before_function_paren": {
+              "description": "Espaço antes do '(' de funções.",
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "case_expr": {
+          "type": "object",
+          "description": "Expressão CASE",
+          "properties": {
+            "case_layout": {
+              "description": "Layout do CASE.",
+              "default": "auto",
+              "enum": [
+                "auto",
+                "expanded",
+                "inline"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "ddl": {
+          "type": "object",
+          "description": "CREATE TABLE / DDL",
+          "properties": {
+            "create_table_one_column_per_line": {
+              "description": "CREATE TABLE: uma coluna por linha.",
+              "default": true,
+              "type": "boolean"
+            },
+            "align_column_definitions": {
+              "description": "Alinhar nome e tipo das colunas.",
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "file": {
+          "type": "object",
+          "description": "Arquivo",
+          "properties": {
+            "line_ending": {
+              "description": "Fim de linha.",
+              "default": "auto",
+              "enum": [
+                "auto",
+                "crlf",
+                "lf"
+              ]
+            },
+            "final_newline": {
+              "description": "Terminar o arquivo com uma quebra de linha.",
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}
