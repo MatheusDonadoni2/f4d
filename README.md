@@ -10,6 +10,8 @@ Formata código **Delphi** e **SQL**, pela janela ou pela linha de comando, com 
 </picture>
 
 > **Beta (0.1.0).** Teste em uma cópia antes de usar `--write` em um projeto de verdade.
+>
+> **[⬇ Baixar para Windows](https://github.com/MatheusDonadoni2/f4d/releases)**
 
 ## Recursos
 
@@ -25,14 +27,19 @@ Formata código **Delphi** e **SQL**, pela janela ou pela linha de comando, com 
 
 ## Instalar
 
-Ainda não há instalador. Por enquanto, com Python 3.10 ou mais novo (testado no 3.14):
+**Windows:** baixe o `f4d-setup-*.exe` na página de [Releases](https://github.com/MatheusDonadoni2/f4d/releases).
+Ele instala o aplicativo e os comandos `f4d` e `fmtsql`, sem pedir administrador. Só a linha de comando?
+Baixe o `f4d.exe` avulso, que não precisa de instalação.
+
+> O instalador não é assinado. Na primeira execução o Windows (SmartScreen) pode avisar:
+> clique em **Mais informações** e depois em **Executar assim mesmo**.
+
+**A partir do código**, com Python 3.10 ou mais novo (testado no 3.14):
 
 ```powershell
 pip install ".[gui]"          # janela + linha de comando
 pip install .                 # só a linha de comando, sem dependências
 ```
-
-Instalador para Windows e `f4d.exe` avulso estão nos planos.
 
 ## Usar
 
