@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "formatador-delphi-sql"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Formatador de código Delphi e SQL com interface gráfica e linha de comando"
 readme = "README.md"
 license = "MIT"
@@ -25,6 +25,7 @@ dependencies = []
 [project.optional-dependencies]
 gui = ["PySide6>=6.6"]
 dev = ["pytest>=8"]
+build = ["pyinstaller>=6"]
 
 [project.scripts]
 f4d = "formatador.cli:main_delphi"
@@ -37,6 +38,10 @@ formatador-gui = "formatador.gui.app:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.dynamic]
+version = { attr = "formatador.__version__" }
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
 pythonpath = ["src"]

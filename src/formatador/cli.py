@@ -356,5 +356,24 @@ def main_auto(argv: list[str] | None = None) -> int:
     raise SystemExit(code)
 
 
+def program_name(argv0: str | None = None) -> str:
+    """Nome do executável sem pasta nem extensão, em minúsculas (``f4d``, ``fmtsql``…)."""
+    return Path(argv0 if argv0 is not None else sys.argv[0]).stem.lower()
+
+
+def main_by_name(argv: list[str] | None = None, argv0: str | None = None) -> int:
+    """Escolhe o modo pelo nome do executável: ``f4d`` formata Delphi, ``fmtsql`` formata SQL.
+
+    Usado pelo executável avulso (PyInstaller), que é um único arquivo copiado com os dois nomes.
+    Qualquer outro nome (``formatador``…) detecta a linguagem pela extensão, como ``formatador``.
+    """
+    name = program_name(argv0)
+    if name == "f4d":
+        return main_delphi(argv)
+    if name == "fmtsql":
+        return main_sql(argv)
+    return main_auto(argv)
+
+
 if __name__ == "__main__":  # pragma: no cover
     main_auto()

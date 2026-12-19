@@ -134,3 +134,16 @@ def test_profile_flag(tmp_path):
     assert out.decode().startswith("SELECT a")
     code, out, err = run_cli("-p", "naoexiste", str(f))
     assert code == 2 and "perfil" in err
+
+
+def test_main_by_name_picks_the_mode_from_the_executable_name(capsys):
+    """O executável avulso é um arquivo só, copiado como f4d.exe e fmtsql.exe."""
+    import pytest
+    from formatador import cli
+
+    for argv0, prog in (("C:/x/f4d.exe", "f4d"), ("fmtsql.EXE", "fmtsql"), ("/usr/bin/formatador", "formatador")):
+        with pytest.raises(SystemExit) as e:
+            cli.main_by_name(["--version"], argv0=argv0)
+        assert e.value.code == 0
+        assert capsys.readouterr().out.startswith(prog + " ")
+    assert cli.program_name("D:\\a\\F4D.exe") == "f4d"

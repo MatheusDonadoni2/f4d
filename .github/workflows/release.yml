@@ -1,0 +1,120 @@
+name: Release
+
+# Dispara ao enviar uma tag vX.Y.Z (ex.: git tag v0.1.0 && git push origin v0.1.0).
+# Também pode ser rodado à mão (Actions > Release > Run workflow) para testar o build SEM criar Release:
+# nesse caso os arquivos ficam disponíveis como "artefato" do run.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Instalador e executáveis do Windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write   # só este job pode criar a Release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Ambiente de build
+        shell: bash
+        run: |
+          python -m venv .venv
+          .venv/Scripts/python -m pip install -e ".[gui,dev,build]"
+
+      - name: Versão (e conferência com a tag)
+        id: ver
+        shell: bash
+        run: |
+          VERSION=$(.venv/Scripts/python -c "import sys; sys.path.insert(0, 'src'); import formatador; print(formatador.__version__)")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "::error::A tag ${GITHUB_REF_NAME} não bate com a versão do código (v${VERSION}). Ajuste formatador/__init__.py e o CHANGELOG.md."
+            exit 1
+          fi
+
+      - name: Testes
+        run: .venv\Scripts\python -m pytest -q
+
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $ok = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ }
+          if (-not $ok) { choco install innosetup -y --no-progress }
+          $ok = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ }
+          if (-not $ok) { throw "Inno Setup 6 não foi encontrado depois da instalação" }
+
+      - name: Build (executáveis, zips e instalador)
+        shell: pwsh
+        run: ./scripts/build_windows.ps1 -OutDir "${{ runner.temp }}\f4d-build"
+
+      - name: Conferir os arquivos gerados
+        shell: bash
+        env:
+          REL: ${{ runner.temp }}/f4d-build/release
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          ls -l "$REL"
+          for f in "f4d-setup-$V.exe" "f4d.exe" "f4d-cli-$V.zip" "Formatador-$V-portatil.zip" "SHA256SUMS.txt"; do
+            test -s "$REL/$f" || { echo "::error::faltou $f"; exit 1; }
+          done
+
+      - name: Notas da versão
+        id: notes
+        shell: bash
+        env:
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          {
+            .venv/Scripts/python scripts/notas_da_versao.py "$V" || echo "Versão $V."
+            cat <<'TXT'
+
+          ### Qual arquivo baixar
+          - **`f4d-setup-*.exe`**: instalador para Windows (aplicativo com janela e linha de comando `f4d` / `fmtsql`). Não pede administrador.
+          - **`f4d.exe`**: só a linha de comando, num arquivo avulso, sem instalar (abre em cerca de 1 s).
+          - **`f4d-cli-*.zip`**: linha de comando em pasta (abre mais rápido). **`Formatador-*-portatil.zip`**: aplicativo com janela, sem instalar.
+          - **`SHA256SUMS.txt`**: para conferir os downloads.
+
+          Os arquivos **não são assinados**: na primeira execução o Windows (SmartScreen) pode avisar. Clique em "Mais informações" e depois em "Executar assim mesmo".
+          TXT
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Guardar os arquivos do run (teste manual)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: f4d-windows-${{ steps.ver.outputs.version }}
+          path: ${{ runner.temp }}/f4d-build/release/*
+          retention-days: 7
+
+      # Cria a Release como RASCUNHO: ela só fica pública quando você clicar em "Publish release".
+      - name: Criar o rascunho da Release
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REL: ${{ runner.temp }}/f4d-build/release
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          PRE=""
+          case "$V" in 0.*|*-*) PRE="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" "$REL"/* \
+            --draft $PRE --verify-tag \
+            --title "f4d $V" \
+            --notes-file "$RUNNER_TEMP/notes.md"

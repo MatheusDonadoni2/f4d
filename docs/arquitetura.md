@@ -35,6 +35,16 @@ py -m venv .venv
 Os testes de janela rodam em modo `offscreen`. Os exemplos em `exemplos/` e os dados em `tests/data/` dependem dos
 bytes exatos (codificação e fim de linha), por isso o `.gitattributes` impede o Git de converter esses arquivos.
 
+## Publicar uma versão
+
+1. Mude `__version__` em `src/formatador/__init__.py` (é a única fonte: o `pyproject.toml` lê de lá) e acrescente a
+   versão ao `CHANGELOG.md`, no formato `## [X.Y.Z] — data`.
+2. Commit e `git push`. Depois `git tag vX.Y.Z` e `git push origin vX.Y.Z`.
+3. O workflow **Release** testa, gera o instalador e os executáveis e cria um **rascunho** de Release. Confira os
+   arquivos e clique em *Publish release*. Para testar o build sem criar Release: Actions > Release > *Run workflow*.
+
+Para gerar tudo localmente: `.\scripts\build_windows.ps1` (a saída vai para `..\f4d-build\release`, fora do projeto).
+
 ## Inspirações
 
 O catálogo de opções foi desenhado olhando o formatador do RAD Studio, o [pasfmt](https://github.com/integrated-application-development/pasfmt),
