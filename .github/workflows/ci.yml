@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Suíte completa (inclui a janela, em modo offscreen) no Windows, em três versões do Python.
+  windows:
+    name: Windows, Python ${{ matrix.python }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Instalar
+        run: python -m pip install -e ".[gui,dev]"
+      - name: Testes
+        run: python -m pytest -q
+      - name: A linha de comando funciona depois de instalada
+        shell: bash
+        run: |
+          f4d --version
+          printf 'begin if a then b;end.' | f4d - | grep "if a then b;" > /dev/null
+          fmtsql --version
+
+  # Só o núcleo e a linha de comando, sem PySide6: garante que o formatador não depende do Windows nem da janela.
+  nucleo:
+    name: Linux, só núcleo e CLI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar (sem a janela)
+        run: python -m pip install -e ".[dev]"
+      - name: Testes
+        run: python -m pytest -q --ignore=tests/test_gui.py --ignore=tests/test_editor.py
+      - name: A árvore de exemplo continua formatável
+        run: |
+          f4d exemplos/calculadora -r --check --no-config -q || test $? -eq 1

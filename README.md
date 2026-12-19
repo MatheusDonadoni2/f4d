@@ -1,5 +1,7 @@
 # f4d — Formatador Delphi & SQL
 
+[![CI](https://github.com/MatheusDonadoni2/f4d/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheusDonadoni2/f4d/actions/workflows/ci.yml)
+
 Formata código **Delphi** e **SQL**, pela janela ou pela linha de comando, com as mesmas regras.
 
 <picture>
