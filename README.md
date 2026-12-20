@@ -18,7 +18,7 @@ Formata código **Delphi** e **SQL**, pela janela ou pela linha de comando, com 
 - **Duas abas**, DELPHI e SQL, com realce de sintaxe, números de linha e guias de indentação.
 - **70 opções** (39 Delphi, 31 SQL). Passe o mouse em qualquer uma e veja o **antes e depois**.
 - **Perfis:** crie os seus, importe e exporte em JSON. Só o perfil Padrão já vem pronto.
-- **Linha de comando:** `f4d` (Delphi) e `fmtsql` (SQL) formatam pastas inteiras. `--check` serve para CI.
+- **Linha de comando:** `f4d` (Delphi) e `fmtsql` (SQL) formatam pastas inteiras. [Todos os comandos](#comandos).
 - **Configuração por projeto:** um `formatador.json` na raiz vale para a pasta e as subpastas.
 - **Seguro:** se algo além de espaços, quebras de linha e maiúsculas mudar, devolve o original.
 - **Aceita código incompleto** e preserva a codificação e o fim de linha do arquivo.
@@ -41,16 +41,79 @@ pip install ".[gui]"          # janela + linha de comando
 pip install .                 # só a linha de comando, sem dependências
 ```
 
-## Usar
+## Comandos
 
-```powershell
-formatador-gui                 # abre a janela
-f4d src -r --check             # lista o que mudaria (saída 1 se algo mudar)
-f4d src -r --write             # formata a pasta
-f4d Unit1.pas --diff           # mostra as diferenças
-fmtsql script.sql --write      # SQL
-f4d src -r --which-config      # mostra qual formatador.json vale para cada arquivo
-```
+Três nomes, as mesmas regras. Tudo funciona em pastas inteiras (com as subpastas).
+
+| Comando | Para quê |
+|---|---|
+| `f4d` | formata **Delphi**. Com a palavra `sql`, formata SQL também: `f4d sql script.sql` |
+| `fmtsql` | formata **SQL** |
+| `formatador-gui` | abre a **janela** |
+
+O jeito de usar é sempre o mesmo: **comando + o que formatar + o que fazer**. Os exemplos usam `f4d`; com `fmtsql` é igual.
+
+### Formatar
+
+| Escreva | O que acontece |
+|---|---|
+| `f4d Unit1.pas` | mostra o resultado na tela, sem mexer no arquivo |
+| `f4d src --check` | lista o que mudaria e **não altera nada**. Sai com 1 se houver algo (use no CI) |
+| `f4d src --diff` | mostra o que mudaria, linha a linha |
+| `f4d src --write` | formata e **grava** nos arquivos (atalho: `-w`) |
+| `f4d src --write --backup` | grava e guarda uma cópia `.bak` de cada original |
+| `f4d src --no-recursive` | só os arquivos da pasta, sem entrar nas subpastas |
+| `f4d sql scripts` | formata os `.sql` de uma pasta |
+| `Get-Content Unit1.pas \| f4d -` | formata o que vem pela entrada padrão (o `-` é o "arquivo") |
+
+### Escolher as regras
+
+Sem nada, vale o `formatador.json` mais próximo do arquivo (na pasta dele ou acima); sem ele, os padrões.
+
+| Escreva | O que acontece |
+|---|---|
+| `f4d --init` | cria um `formatador.json` com todas as opções, na pasta atual, para você editar |
+| `-c regras.json` | usa este arquivo em todos os arquivos |
+| `-p "Meu perfil"` | usa um perfil que você criou na janela |
+| `-C wrap_column=100` | muda uma opção só desta vez (pode repetir) |
+| `--no-config` | ignora todo `formatador.json` |
+| `--which-config` | mostra qual configuração vale para cada arquivo, sem formatar |
+
+### Consultar
+
+Estes não formatam nada.
+
+| Escreva | O que acontece |
+|---|---|
+| `f4d --list-options` | lista todas as opções e os valores padrão |
+| `f4d --list-profiles` | lista os perfis criados na janela |
+| `f4d --dump-config` | mostra na tela a configuração que valeria (as opções e seus valores) |
+| `f4d --validate-config formatador.json` | confere se o arquivo está correto |
+
+### Outros
+
+| Escreva | O que acontece |
+|---|---|
+| `-q` | só mostra erros |
+| `--no-color` | sem cores (o padrão só colore no terminal; a variável `NO_COLOR` também desliga) |
+| `--color=always` | força as cores, mesmo redirecionando a saída |
+| `--ext .dpr2` | trata também esta extensão ao varrer pastas |
+| `--encoding cp1252` | força a codificação de leitura (o padrão detecta sozinho) |
+| `--no-safety` | desliga a checagem que devolve o original se algo além de espaços e maiúsculas mudar |
+| `-V` | mostra a versão |
+| `-h` | mostra a ajuda, em português e com exemplos |
+
+**Cores:** no terminal, o `--diff` mostra o que saiu em vermelho e o que entrou em verde, com o trecho que mudou destacado (útil para ver espaços). Erros ficam em vermelho e avisos em amarelo. O código formatado nunca recebe cor, e ao redirecionar para um arquivo ou outro comando as cores somem sozinhas.
+
+Sem argumentos, o comando mostra uma ajuda curta. Se você errar o nome de uma opção, ele sugere a certa.
+
+### Códigos de saída
+
+| Código | Quer dizer |
+|---|---|
+| `0` | tudo certo |
+| `1` | `--check` achou arquivos que mudariam |
+| `2` | erro (arquivo não encontrado, opção inválida, configuração com problema…) |
 
 ## Configurar
 

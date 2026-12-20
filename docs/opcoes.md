@@ -27,8 +27,8 @@ formatador-gui          # ou: python -m formatador
 
 ```powershell
 f4d Unit1.pas                      # imprime o resultado (um arquivo)
-f4d src -r --write                 # formata pasta inteira, gravando nos arquivos
-f4d src -r --check                 # CI: código de saída 1 se algum arquivo mudaria
+f4d src --write                 # formata pasta inteira, gravando nos arquivos
+f4d src --check                 # CI: código de saída 1 se algum arquivo mudaria
 f4d Unit1.pas --diff               # mostra as diferenças
 fmtsql script.sql -c formatador.json -w  # SQL com configuração exportada da interface
 fmtsql script.sql -C keyword_case=lower -C comma_position=leading
@@ -36,7 +36,7 @@ get-content a.sql | fmtsql -             # entrada padrão
 formatador delphi --list-options         # lista todas as opções e valores padrão
 formatador --list-profiles                # perfis criados na interface
 fmtsql script.sql --profile "Meu perfil" -w   # usa um perfil salvo na interface
-formatador delphi --dump-config > formatador.json
+f4d --init                        # cria um formatador.json com todas as opções, na pasta atual
 formatador --validate-config formatador.json
 ```
 
@@ -144,14 +144,14 @@ Depois disso entram `--profile` e `-C chave=valor`, por cima. Regras que evitam 
 
 - **Não há mistura.** A configuração mais próxima vale sozinha. O que ela não define volta ao padrão, e não ao que o
   `formatador.json` de uma pasta acima define.
-- **Cada arquivo procura a sua.** Com `-r`, subpastas com o próprio `formatador.json` usam o delas.
+- **Cada arquivo procura a sua.** Subpastas com o próprio `formatador.json` usam o delas.
 - **Entrada padrão (`-`):** não há pasta de arquivo, então a busca começa na **pasta atual**.
 - `--no-config` ignora todo `formatador.json` (usa os padrões embutidos). `-c`, `--profile` e `-C` continuam valendo.
 
 Para conferir antes de formatar, sem alterar nada:
 
 ```powershell
-f4d src -r --which-config
+f4d src --which-config
 ```
 ```
 D:\proj\src\uA.pas  <-  D:\proj\formatador.json

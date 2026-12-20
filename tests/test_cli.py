@@ -147,3 +147,139 @@ def test_main_by_name_picks_the_mode_from_the_executable_name(capsys):
         assert e.value.code == 0
         assert capsys.readouterr().out.startswith(prog + " ")
     assert cli.program_name("D:\\a\\F4D.exe") == "f4d"
+
+
+# ---------------------------------------------------------------- facilidade de uso (ajuda, padrões, mensagens)
+
+def _run(lang, argv, capsys):
+    """Roda a CLI de um comando (f4d = delphi, fmtsql = sql) sem subprocesso. Devolve (código, saída, erro)."""
+    from formatador import cli
+    try:
+        code = cli.run(lang, argv)
+    except SystemExit as e:
+        code = e.code
+    out = capsys.readouterr()
+    return code, out.out, out.err
+
+
+def test_no_arguments_shows_short_help_with_examples(capsys):
+    code, out, err = _run("delphi", [], capsys)
+    assert code == 2 and out == ""
+    assert "Exemplos" in err and "f4d src --check" in err and "f4d --help" in err
+    assert "usage" not in err.lower().split("uso:")[0]  # nada em inglês antes do uso
+
+
+def test_help_is_in_portuguese_grouped_and_leads_with_examples(capsys):
+    code, out, err = _run("sql", ["--help"], capsys)
+    assert code == 0
+    assert out.index("Exemplos") < out.index("O que formatar") < out.index("Configuração") < out.index("Consultar")
+    for english in ("usage:", "positional arguments", "options:", "show this help"):
+        assert english not in out
+    assert "fmtsql script.sql" in out and "Códigos de saída" in out
+
+
+def test_typo_in_an_option_suggests_the_right_one(capsys):
+    code, out, err = _run("delphi", ["x.pas", "--chek"], capsys)
+    assert code == 2 and "--chek" in err and "quis dizer --check" in err
+    code, out, err = _run("delphi", ["x.pas", "--whatever-zzz"], capsys)
+    assert code == 2 and "opção desconhecida" in err and "quis dizer" not in err
+
+
+def test_argparse_errors_are_translated(capsys):
+    code, out, err = _run("delphi", ["x.pas", "-c"], capsys)
+    assert code == 2 and "precisa de um valor" in err and "expected" not in err
+    code, out, err = _run("delphi", ["x.pas", "--check", "--write"], capsys)
+    assert code == 2 and "não podem ser usados juntos" in err
+
+
+def test_folders_are_recursive_by_default(tmp_path, capsys):
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "a.pas").write_text("begin x:=1; end.")
+    (tmp_path / "sub" / "b.pas").write_text("begin y:=2; end.")
+    code, out, err = _run("delphi", [str(tmp_path), "--check"], capsys)
+    assert code == 1 and out.count("seria alterado:") == 2
+    code, out, err = _run("delphi", [str(tmp_path), "--check", "--no-recursive"], capsys)
+    assert code == 1 and out.count("seria alterado:") == 1
+    code, out, err = _run("delphi", [str(tmp_path), "-r", "--check"], capsys)  # -r continua aceito
+    assert code == 1 and out.count("seria alterado:") == 2
+
+
+def test_summaries_and_next_step_hint(tmp_path, capsys):
+    f = tmp_path / "a.pas"
+    f.write_text("begin x:=1; end.")
+    code, out, err = _run("delphi", [str(f), "--check"], capsys)
+    assert code == 1 and "1 arquivo seria alterado" in err and "--write" in err
+    code, out, err = _run("delphi", [str(f), "--write"], capsys)
+    assert code == 0 and "1 arquivo formatado, 0 sem alterações" in err
+    code, out, err = _run("delphi", [str(f), "--check"], capsys)
+    assert code == 0 and "tudo certo: 1 arquivo já está formatado" in err
+    code, out, err = _run("delphi", [str(f), "--check", "-q"], capsys)
+    assert code == 0 and err == ""
+
+
+def test_language_word_works_on_every_command(tmp_path, capsys):
+    q = tmp_path / "q.sql"
+    q.write_text("select 1")
+    code, out, err = _run("delphi", ["sql", str(q)], capsys)  # f4d sql arquivo.sql
+    assert code == 0 and out.startswith("SELECT 1")
+    p = tmp_path / "u.pas"
+    p.write_text("begin x:=1; end.")
+    code, out, err = _run("sql", ["delphi", str(p)], capsys)  # fmtsql delphi arquivo.pas
+    assert code == 0 and "x := 1;" in out
+
+
+def test_a_folder_named_like_a_language_is_still_a_path(tmp_path, capsys, monkeypatch):
+    (tmp_path / "sql").mkdir()
+    (tmp_path / "sql" / "a.pas").write_text("begin x:=1; end.")
+    monkeypatch.chdir(tmp_path)
+    code, out, err = _run("delphi", ["sql", "--check"], capsys)
+    assert code == 1 and "a.pas" in out
+
+
+def test_file_of_the_other_language_is_refused_with_a_hint(tmp_path, capsys):
+    q = tmp_path / "q.sql"
+    q.write_text("select 1")
+    code, out, err = _run("delphi", [str(q)], capsys)
+    assert code == 2 and "parece SQL" in err and "fmtsql" in err
+    p = tmp_path / "u.pas"
+    p.write_text("begin end.")
+    code, out, err = _run("sql", [str(p)], capsys)
+    assert code == 2 and "parece Delphi" in err and "f4d" in err
+    code, out, err = _run("delphi", [str(q), "--ext", ".sql"], capsys)  # o usuário pediu: vale
+    assert code == 0
+
+
+def test_short_version_flag(capsys):
+    code, out, err = _run("delphi", ["-V"], capsys)
+    assert code == 0 and out.startswith("f4d ")
+
+
+
+def test_init_creates_a_config_and_never_overwrites(tmp_path, monkeypatch, capsys):
+    import json
+    monkeypatch.chdir(tmp_path)
+    code, out, err = _run("delphi", ["--init"], capsys)
+    assert code == 0 and "criado:" in out
+    cfg = json.loads((tmp_path / "formatador.json").read_text(encoding="utf-8"))
+    assert "delphi" in cfg and "sql" in cfg  # um arquivo só serve para f4d e fmtsql
+    code, out, err = _run("delphi", ["--validate-config", "formatador.json"], capsys)
+    assert code == 0
+    (tmp_path / "formatador.json").write_text('{"delphi": {}}', encoding="utf-8")
+    code, out, err = _run("delphi", ["--init"], capsys)
+    assert code == 2 and "já existe" in err
+    assert (tmp_path / "formatador.json").read_text(encoding="utf-8") == '{"delphi": {}}'
+
+
+def test_empty_config_file_from_shell_redirect_is_ignored(tmp_path, monkeypatch, capsys):
+    """`f4d --dump-config > formatador.json`: o shell cria o arquivo vazio antes do comando rodar."""
+    import json
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "formatador.json").write_bytes(b"")
+    code, out, err = _run("delphi", ["--dump-config"], capsys)
+    assert code == 0, err
+    assert "delphi" in json.loads(out)
+    (tmp_path / "a.pas").write_text("begin x:=1; end.")
+    code, out, err = _run("delphi", ["a.pas"], capsys)
+    assert code == 0 and "x := 1;" in out
+    code, out, err = _run("delphi", ["a.pas", "-c", "formatador.json"], capsys)  # explícito: continua sendo erro
+    assert code == 2 and "JSON" in err

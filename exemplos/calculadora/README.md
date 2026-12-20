@@ -25,11 +25,11 @@ casos/
 ## Como testar
 
 Estes comandos usam os padrões embutidos, porque não há `formatador.json` nesta pasta. Para conferir
-(`f4d exemplos\calculadora -r --which-config`) ou testar com outra configuração, use
+(`f4d exemplos\calculadora --which-config`) ou testar com outra configuração, use
 `-c exemplos\config-exemplo.json`.
 
 ```powershell
-f4d exemplos\calculadora -r --check          # lista o que mudaria (código de saída 1)
+f4d exemplos\calculadora --check          # lista o que mudaria (código de saída 1)
 f4d exemplos\calculadora\src\core\uTipos.pas --diff
 f4d exemplos\calculadora\src\core\uTipos.pas # imprime o resultado
 ```
@@ -38,15 +38,15 @@ Para gravar sem perder o original, trabalhe em uma cópia:
 
 ```powershell
 Copy-Item exemplos\calculadora $env:TEMP\calc -Recurse
-f4d $env:TEMP\calc -r --write
-f4d $env:TEMP\calc -r --check                # agora deve sair com 0
+f4d $env:TEMP\calc --write
+f4d $env:TEMP\calc --check                # agora deve sair com 0
 ```
 
 Opções para variar o resultado (`-C chave=valor`, pode repetir):
 
 ```powershell
-f4d $env:TEMP\calc -r --check -C wrap_column=90 -C wrap_call_args_one_per_line=true -C wrap_signature_params_by_type=true
-f4d $env:TEMP\calc -r --check -C always_begin_end=true -C blank_line_before_blocks=true -C use_tabs=true
+f4d $env:TEMP\calc --check -C wrap_column=90 -C wrap_call_args_one_per_line=true -C wrap_signature_params_by_type=true
+f4d $env:TEMP\calc --check -C always_begin_end=true -C blank_line_before_blocks=true -C use_tabs=true
 ```
 
 ## O que observar

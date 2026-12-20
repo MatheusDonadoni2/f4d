@@ -3,6 +3,16 @@
 ## [Não lançado]
 - Ícone próprio no aplicativo, nos executáveis e no instalador.
 - O rodapé do editor diz "1 linha" no singular.
+- Linha de comando mais fácil de usar:
+  - ajuda em português, agrupada e com exemplos no começo; sem argumentos mostra uma ajuda curta;
+  - **pastas entram nas subpastas por padrão** (antes era preciso `-r`, que continua aceito; para o comportamento antigo use `--no-recursive`);
+  - erro de digitação em uma opção sugere a certa (`--chek` → `--check`) e as mensagens de erro saem em português;
+  - `f4d sql arquivo.sql` e `fmtsql delphi arquivo.pas`: a palavra da linguagem funciona em todos os comandos;
+  - `f4d arquivo.sql` (ou `fmtsql arquivo.pas`) agora avisa que o arquivo é da outra linguagem, em vez de formatar errado;
+  - `--check` e `--write` terminam com um resumo e dizem como aplicar as mudanças;
+  - novo `--init` cria um `formatador.json` completo na pasta atual; novo `-V` para a versão;
+  - cores no terminal: `--diff` em vermelho e verde, com o trecho alterado em destaque; erros em vermelho, avisos em amarelo, `seria alterado:` e `formatado:` coloridos. Só em terminal (`--no-color`, `--color=never|always` e `NO_COLOR` controlam); o código formatado nunca é colorido;
+  - corrigido: `f4d --dump-config > formatador.json` falhava, porque o arquivo vazio criado pelo shell era lido como configuração.
 
 ## [0.1.0] — 2026-12-19
 Primeira versão (beta).
