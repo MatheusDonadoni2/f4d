@@ -43,5 +43,6 @@ a.binaries = [b for b in a.binaries if _keep(b)]
 a.datas = [d for d in a.datas if _keep(d)]
 
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Formatador", console=False, upx=False)
+ICON = str(ROOT / "packaging" / "icon" / "f4d.ico")
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Formatador", console=False, upx=False, icon=ICON)
 coll = COLLECT(exe, a.binaries, a.datas, name="Formatador", upx=False)

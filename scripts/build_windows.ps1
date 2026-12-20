@@ -31,8 +31,10 @@ Remove-Item $work, $rel -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $work -Force | Out-Null
 New-Item -ItemType Directory $rel -Force | Out-Null
 
+# O PyInstaller le --icon a partir da pasta do .spec, entao o caminho tem que ser absoluto.
+$icon = Join-Path (Get-Location).Path "packaging\icon\f4d.ico"
 $cliCommon = @("-m", "PyInstaller", "packaging\cli_entry.py", "--name", "f4d", "--console", "--noconfirm", "--clean",
-  "--paths", "src", "--exclude-module", "PySide6", "--exclude-module", "tkinter", "--exclude-module", "pytest")
+  "--paths", "src", "--icon", $icon, "--exclude-module", "PySide6", "--exclude-module", "tkinter", "--exclude-module", "pytest")
 
 Write-Host "== CLI avulsa (1 arquivo)"
 Run (@($py) + $cliCommon + @("--onefile", "--distpath", "$work\dist\cli", "--workpath", "$work\build\cli", "--specpath", "$work\build\cli"))

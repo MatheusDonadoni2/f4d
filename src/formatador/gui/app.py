@@ -160,7 +160,8 @@ class LangTab(QWidget):
     def _update_pos(self) -> None:
         c = self.editor.textCursor()
         n = self.editor.document().blockCount()
-        self.pos_label.setText(f"Linha {c.blockNumber() + 1}, coluna {c.positionInBlock() + 1}  ·  {n} linhas")
+        total = f"{n} linha" if n == 1 else f"{n} linhas"
+        self.pos_label.setText(f"Linha {c.blockNumber() + 1}, coluna {c.positionInBlock() + 1}  ·  {total}")
 
     # ----------------------------------------------------------- ações
     def format_now(self) -> bool:
@@ -544,6 +545,8 @@ def main() -> None:
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("FormatadorDelphiSQL")
     app.setOrganizationName("FormatadorDelphiSQL")
+    from .appicon import app_icon
+    app.setWindowIcon(app_icon())
     win = MainWindow()
     win.show()
     sys.exit(app.exec())

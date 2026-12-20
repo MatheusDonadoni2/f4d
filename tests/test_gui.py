@@ -145,3 +145,18 @@ def test_popup_hides_on_filter_and_when_panel_hidden(win):
     win.set_panels_visible(False)
     assert not panel.popup.isVisible()
     win.set_panels_visible(True)
+
+
+def test_line_count_uses_singular_and_plural(win):
+    d = win.tab_widgets["delphi"]
+    d.editor.setPlainText("x")
+    assert d.pos_label.text().endswith("1 linha")
+    d.editor.setPlainText("a\nb\nc")
+    assert d.pos_label.text().endswith("3 linhas")
+
+
+def test_application_has_an_icon(app):
+    from formatador.gui.appicon import SIZES, app_icon
+    icon = app_icon()
+    assert not icon.isNull()
+    assert all(not icon.pixmap(s).isNull() for s in (16, 32, 256)) and len(SIZES) == 7

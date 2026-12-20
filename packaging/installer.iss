@@ -23,6 +23,8 @@ AppSupportURL=https://github.com/MatheusDonadoni2/f4d/issues
 VersionInfoVersion={#AppVersion}
 ; Por usuário: não pede administrador e instala em %LOCALAPPDATA%\Programs\f4d.
 PrivilegesRequired=lowest
+SetupIconFile=icon\f4d.ico
+UninstallDisplayIcon={app}\app\Formatador.exe
 DefaultDirName={autopf}\f4d
 DisableProgramGroupPage=yes
 DisableDirPage=auto
