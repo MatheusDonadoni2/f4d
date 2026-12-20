@@ -9,7 +9,7 @@ Formata código **Delphi** e **SQL**, pela janela ou pela linha de comando, com 
   <img alt="Janela do formatador, com as abas DELPHI e SQL e o painel de opções" src="docs/img/janela-clara.png">
 </picture>
 
-> **Beta (0.1.0).** Teste em uma cópia antes de usar `--write` em um projeto de verdade.
+> **Beta (0.2.0).** Teste em uma cópia antes de usar `--write` em um projeto de verdade.
 >
 > **[⬇ Baixar para Windows](https://github.com/MatheusDonadoni2/f4d/releases)**
 

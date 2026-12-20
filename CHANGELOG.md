@@ -1,6 +1,6 @@
 # Changelog
 
-## [Não lançado]
+## [0.2.0] — 2026-12-20
 - Ícone próprio no aplicativo, nos executáveis e no instalador.
 - O rodapé do editor diz "1 linha" no singular.
 - Linha de comando mais fácil de usar:
