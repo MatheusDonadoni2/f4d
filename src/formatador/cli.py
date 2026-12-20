@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from . import __version__
 from .core import schema
@@ -503,7 +503,8 @@ def main_auto(argv: list[str] | None = None) -> int:
 
 def program_name(argv0: str | None = None) -> str:
     """Nome do executável sem pasta nem extensão, em minúsculas (``f4d``, ``fmtsql``…)."""
-    return Path(argv0 if argv0 is not None else sys.argv[0]).stem.lower()
+    value = argv0 if argv0 is not None else sys.argv[0]
+    return PureWindowsPath(value).stem.lower()
 
 
 def main_by_name(argv: list[str] | None = None, argv0: str | None = None) -> int:
