@@ -23,9 +23,9 @@ jobs:
     permissions:
       contents: write   # só este job pode criar a Release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -97,7 +97,7 @@ jobs:
 
       - name: Guardar os arquivos do run (teste manual)
         if: github.ref_type != 'tag'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: f4d-windows-${{ steps.ver.outputs.version }}
           path: ${{ runner.temp }}/f4d-build/release/*
