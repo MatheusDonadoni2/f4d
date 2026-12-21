@@ -273,7 +273,8 @@ def test_arquivo_maior_que_o_limite(fake, capsys, monkeypatch):
 def test_falha_ao_iniciar_o_instalador(fake, capsys):
     def boom(path):
         raise OSError("bloqueado")
-    code = update.run(["--yes", "--no-color"], api_url=fake.url, allow_http=True, kind="installer", launch=boom)
+    code = update.run(["--yes", "--no-color"], api_url=fake.url, allow_http=True, kind="installer", launch=boom,
+                      current="0.2.0")
     assert code == 2 and "bloqueado" in capsys.readouterr().err
 
 
