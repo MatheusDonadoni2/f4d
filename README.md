@@ -93,6 +93,15 @@ Estes não formatam nada.
 | `f4d --dump-config` | mostra na tela a configuração que valeria (as opções e seus valores) |
 | `f4d --validate-config formatador.json` | confere se o arquivo está correto |
 
+### Atualizar
+
+| Escreva | O que acontece |
+|---|---|
+| `f4d update --check` | diz se há versão nova (sai com 1 se houver). Não baixa nem instala nada |
+| `f4d update` | pergunta, baixa o instalador da versão nova, **confere o hash** e atualiza (`-y` não pergunta) |
+
+Só quem instalou pelo instalador se atualiza sozinho; o `f4d.exe` avulso e o pacote portátil recebem o aviso e o link. A internet só é usada quando você roda este comando.
+
 ### Outros
 
 | Escreva | O que acontece |

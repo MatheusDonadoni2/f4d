@@ -46,6 +46,7 @@ def _examples(prog: str, lang: str | None) -> str:
         (f"... | {prog} {pipe_lang}-", "formata o que vem pela entrada padrão"),
     ]
     rows.append((f"{prog} --changed --write", "formata só o que mudou no git"))
+    rows.append((f"{prog} update", "atualiza o programa (veja `update --help`)"))
     if lang == "delphi":
         rows.append(("f4d sql script.sql", "o mesmo comando formata SQL"))
     width = max(len(cmd) for cmd, _ in rows) + 3
@@ -353,6 +354,11 @@ def run(lang: str | None, argv: list[str] | None = None) -> int:
     # antes do parse: a ajuda e os erros também saem em UTF-8, mesmo redirecionados
     sys.stdout.reconfigure(encoding="utf-8", errors="replace") if hasattr(sys.stdout, "reconfigure") else None
     sys.stderr.reconfigure(encoding="utf-8", errors="replace") if hasattr(sys.stderr, "reconfigure") else None
+    # 'f4d update ...': atualiza o programa (a menos que exista um arquivo ou pasta chamado "update")
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw[:1] == ["update"] and not Path("update").exists():
+        from . import update
+        return update.run(raw[1:])
     parser = _build_parser(lang)
     args = parser.parse_args(argv)
     paths = list(args.paths)

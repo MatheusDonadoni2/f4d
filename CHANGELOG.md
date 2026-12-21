@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Novo `f4d update`: atualiza o programa pela linha de comando. `--check` só diz se há versão nova; sem ele baixa o instalador da Release, confere o hash com o `SHA256SUMS.txt` e roda o instalador, depois de perguntar (`-y` não pergunta). Só quem instalou pelo instalador se atualiza sozinho; as outras cópias recebem o aviso e o link.
 - **SQL dentro de strings Delphi** (opção nova, desligada por padrão): formata, com as opções de SQL, o texto de `Q.SQL.Text := '...' + '...'`, sequências de `Q.SQL.Add('...')`, `ExecSQL`, `Format('...')` e constantes com `sql`/`query` no nome. Partes de código e marcadores do `Format` ficam no lugar, e o trecho só é trocado se o SQL tiver os mesmos tokens de antes.
 - Nova opção para escrever o SQL como literal de várias linhas `'''...'''` (Delphi 12) em vez de `'...' + '...'`; o padrão mantém o que o código já usa. O Delphi agora também lê literais de várias linhas com 5, 7… aspas.
 - Novo `--changed`: formata só os arquivos que o git mostra como alterados, preparados ou novos (`f4d --changed --write`). Novo `--staged`: só os preparados com `git add`, bom para o hook de pré-commit (`f4d --staged --check`). Se nada mudou, sai com 0.

@@ -37,11 +37,19 @@ formatador delphi --list-options         # lista todas as opções e valores pad
 formatador --list-profiles                # perfis criados na interface
 fmtsql script.sql --profile "Meu perfil" -w   # usa um perfil salvo na interface
 f4d --init                        # cria um formatador.json com todas as opções, na pasta atual
+f4d update --check                # há versão nova? (saída 1 se houver; não baixa nada)
+f4d update                        # atualiza o programa (pergunta antes; -y para não perguntar)
 formatador --validate-config formatador.json
 ```
 
 - Sem `-c`, procura `formatador.json` (ou `.formatador.json`) na pasta do arquivo e acima.
 - `-p/--profile NOME` aplica um perfil salvo na interface (`Padrão` = valores padrão); `-C chave=valor` vem por último.
+- `f4d update` consulta as Releases do GitHub, baixa `f4d-setup-X.Y.Z.exe`, confere o SHA-256 com o `SHA256SUMS.txt` da mesma
+  Release e só então roda o instalador, que fecha o `f4d` em uso e atualiza. Se o hash não bater, ou o `SHA256SUMS.txt` faltar,
+  nada é executado. O endereço de download precisa ser `https://github.com/MatheusDonadoni2/f4d/releases/download/…`.
+  Só instalações feitas pelo instalador se atualizam sozinhas; `f4d.exe` avulso, pacote portátil e pip recebem o aviso e o link.
+  Toda versão `0.x` conta como versão normal; versões de teste (`1.0.0-rc1`) só entram com `--pre`.
+  O hash protege contra download corrompido; contra uma Release adulterada só ajudaria assinatura de código (ainda não há).
 - Códigos de saída: `0` ok · `1` `--check` encontrou arquivos a alterar · `2` erro.
 - Codificação e fim de linha do arquivo são preservados (UTF-8, UTF-8 com BOM, ANSI/cp1252, CRLF/LF).
 - Em pastas, `f4d` varre `.pas .dpr .dpk .inc`; `fmtsql` varre `.sql .ddl .dml .prc .fnc .pks .pkb`.
