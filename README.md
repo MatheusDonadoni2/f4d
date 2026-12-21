@@ -63,6 +63,8 @@ O jeito de usar é sempre o mesmo: **comando + o que formatar + o que fazer**. O
 | `f4d src --write` | formata e **grava** nos arquivos (atalho: `-w`) |
 | `f4d src --write --backup` | grava e guarda uma cópia `.bak` de cada original |
 | `f4d src --no-recursive` | só os arquivos da pasta, sem entrar nas subpastas |
+| `f4d --changed --write` | formata **só o que mudou no git**: alterados, preparados e novos (a partir da pasta atual) |
+| `f4d --staged --check` | confere só o que já está preparado (`git add`). Serve para o hook de pré-commit |
 | `f4d sql scripts` | formata os `.sql` de uma pasta |
 | `Get-Content Unit1.pas \| f4d -` | formata o que vem pela entrada padrão (o `-` é o "arquivo") |
 

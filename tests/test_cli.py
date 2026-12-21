@@ -283,3 +283,112 @@ def test_empty_config_file_from_shell_redirect_is_ignored(tmp_path, monkeypatch,
     assert code == 0 and "x := 1;" in out
     code, out, err = _run("delphi", ["a.pas", "-c", "formatador.json"], capsys)  # explícito: continua sendo erro
     assert code == 2 and "JSON" in err
+
+
+# ---------------------------------------------------------------- --changed e --staged (git)
+
+GIT = pytest.mark.skipif(__import__("shutil").which("git") is None, reason="git não está instalado")
+
+
+def _git(cwd, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t.t", "-c", "core.autocrlf=false", *args],
+                   cwd=cwd, check=True, capture_output=True)
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    """Repositório com um commit; depois: um arquivo modificado, um preparado, um novo e um apagado."""
+    _git(tmp_path, "init", "-q", ".")
+    (tmp_path / "sub").mkdir()
+    for name in ("limpo.pas", "velho.pas", "apagado.pas", "q.sql", "notas.md"):
+        (tmp_path / name).write_text("begin\n  x := 1;\nend.\n" if name.endswith(".pas") else "select 1\n")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    (tmp_path / "velho.pas").write_text("begin y:=2; end.")             # modificado, não preparado
+    (tmp_path / "prep.pas").write_text("begin w:=4; end.")              # preparado
+    _git(tmp_path, "add", "prep.pas")
+    (tmp_path / "sub" / "ação.pas").write_text("begin z:=3; end.")      # novo, com acento no nome
+    (tmp_path / "apagado.pas").unlink()
+    (tmp_path / "notas.md").write_text("mudou, mas não é Delphi nem SQL")
+    (tmp_path / "q.sql").write_text("select a from t")                 # SQL alterado
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+def _names(out):
+    return sorted(line.split(": ", 1)[1].replace("\\", "/") for line in out.splitlines() if line.startswith("seria alterado:"))
+
+
+@GIT
+def test_changed_picks_modified_staged_and_new_files_only(repo, capsys):
+    code, out, err = _run("delphi", ["--changed", "--check"], capsys)
+    assert code == 1
+    assert _names(out) == ["prep.pas", "sub/ação.pas", "velho.pas"]  # sem limpo, apagado, notas.md nem o .sql
+
+
+@GIT
+def test_changed_with_fmtsql_picks_sql_files(repo, capsys):
+    code, out, err = _run("sql", ["--changed", "--check"], capsys)
+    assert code == 1 and _names(out) == ["q.sql"]
+    code, out, err = _run(None, ["--changed", "--check"], capsys)  # formatador: as duas linguagens
+    assert _names(out) == ["prep.pas", "q.sql", "sub/ação.pas", "velho.pas"]
+
+
+@GIT
+def test_staged_picks_only_what_was_added_and_hints_git_add(repo, capsys):
+    code, out, err = _run("delphi", ["--staged", "--check"], capsys)
+    assert code == 1 and _names(out) == ["prep.pas"]
+    code, out, err = _run("delphi", ["--staged", "--write"], capsys)
+    assert code == 0 and "git add" in err
+    assert "w := 4;" in (repo / "prep.pas").read_text()
+    assert "y:=2" in (repo / "velho.pas").read_text()  # o que não estava preparado não foi tocado
+
+
+@GIT
+def test_changed_write_formats_only_those_files(repo, capsys):
+    code, out, err = _run("delphi", ["--changed", "--write"], capsys)
+    assert code == 0, err
+    assert "y := 2;" in (repo / "velho.pas").read_text() and "z := 3;" in (repo / "sub" / "ação.pas").read_text()
+    assert (repo / "limpo.pas").read_text() == "begin\n  x := 1;\nend.\n"
+    code, out, err = _run("delphi", ["--changed", "--check"], capsys)
+    assert code == 0 and "tudo certo" in err
+
+
+@GIT
+def test_changed_with_a_folder_keeps_only_the_intersection(repo, capsys):
+    code, out, err = _run("delphi", ["--changed", "sub", "--check"], capsys)
+    assert code == 1 and _names(out) == ["sub/ação.pas"]
+
+
+@GIT
+def test_nothing_changed_is_success_not_error(repo, capsys):
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "tudo")
+    code, out, err = _run("delphi", ["--changed", "--check"], capsys)
+    assert code == 0 and "nenhum arquivo Delphi alterado no git" in err
+    code, out, err = _run("delphi", ["--staged", "--check", "-q"], capsys)
+    assert code == 0 and err == ""
+
+
+@GIT
+def test_repository_without_commits(tmp_path, monkeypatch, capsys):
+    _git(tmp_path, "init", "-q", ".")
+    (tmp_path / "a.pas").write_text("begin x:=1; end.")
+    (tmp_path / "b.pas").write_text("begin y:=1; end.")
+    _git(tmp_path, "add", "a.pas")
+    monkeypatch.chdir(tmp_path)
+    code, out, err = _run("delphi", ["--changed", "--check"], capsys)
+    assert code == 1 and _names(out) == ["a.pas", "b.pas"]
+
+
+@GIT
+def test_changed_outside_a_repository_and_with_stdin(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))  # não sobe para um repositório acima
+    code, out, err = _run("delphi", ["--changed"], capsys)
+    assert code == 2 and "não está em um repositório git" in err
+    code, out, err = _run("delphi", ["--changed", "-"], capsys)
+    assert code == 2 and "entrada padrão" in err
+    code, out, err = _run("delphi", ["--changed", "--staged"], capsys)  # as duas juntas não fazem sentido
+    assert code == 2 and "não podem ser usados juntos" in err
+

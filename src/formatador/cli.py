@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import subprocess
 import sys
 from pathlib import Path, PureWindowsPath
 
@@ -44,6 +45,7 @@ def _examples(prog: str, lang: str | None) -> str:
         (f"{prog} {folder} --write", "formata a pasta inteira, gravando nos arquivos"),
         (f"... | {prog} {pipe_lang}-", "formata o que vem pela entrada padrão"),
     ]
+    rows.append((f"{prog} --changed --write", "formata só o que mudou no git"))
     if lang == "delphi":
         rows.append(("f4d sql script.sql", "o mesmo comando formata SQL"))
     width = max(len(cmd) for cmd, _ in rows) + 3
@@ -115,6 +117,11 @@ def _build_parser(lang: str | None) -> argparse.ArgumentParser:
     files.add_argument("-r", "--recursive", action="store_true", help=argparse.SUPPRESS)  # já é o padrão
     files.add_argument("--no-recursive", action="store_true",
                        help="em pastas, só os arquivos da própria pasta, sem as subpastas")
+    scope = files.add_mutually_exclusive_group()
+    scope.add_argument("--changed", action="store_true",
+                       help="só os arquivos que o git mostra como alterados, preparados ou novos (a partir da pasta atual)")
+    scope.add_argument("--staged", action="store_true",
+                       help="só os arquivos já preparados no git (git add); bom para o hook de pré-commit")
     files.add_argument("--ext", action="append", default=[], metavar=".EXT",
                        help="extensões extras ao varrer pastas (pode repetir)")
     files.add_argument("--encoding", help="força a codificação de leitura (padrão: detecta UTF-8/BOM/cp1252)")
@@ -211,6 +218,48 @@ def _collect(paths: list[str], recursive: bool, forced: str | None, extra: set[s
         else:
             errors.append(f"{p}: arquivo ou pasta não encontrado")
     return files, errors
+
+
+class GitError(Exception):
+    """Falha ao perguntar ao git quais arquivos mudaram."""
+
+
+def _git(*args: str) -> subprocess.CompletedProcess:
+    try:
+        return subprocess.run(["git", *args], capture_output=True)
+    except FileNotFoundError:
+        raise GitError("o git não foi encontrado; instale-o ou deixe de usar --changed/--staged") from None
+
+
+def _git_names(*args: str) -> list[str]:
+    r = _git(*args)
+    if r.returncode != 0:
+        lines = r.stderr.decode("utf-8", "replace").strip().splitlines()
+        raise GitError(lines[-1] if lines else f"git {args[0]} falhou")
+    return [n.decode("utf-8", "replace") for n in r.stdout.split(b"\0") if n]
+
+
+def _git_changed(staged: bool) -> list[str]:
+    """Arquivos alterados (ou só os preparados), relativos à pasta atual e só dela para baixo.
+
+    Sem ``staged``: o que mudou desde o último commit (preparado ou não) mais os arquivos novos que o git ainda não
+    conhece. Arquivos apagados ficam de fora.
+    """
+    if _git("rev-parse", "--is-inside-work-tree").returncode != 0:
+        raise GitError("esta pasta não está em um repositório git")
+    if staged:
+        return _git_names("diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR", "--relative")
+    if _git("rev-parse", "--verify", "-q", "HEAD").returncode == 0:
+        names = _git_names("diff", "--name-only", "-z", "--diff-filter=ACMR", "--relative", "HEAD")
+    else:  # repositório sem nenhum commit ainda: vale tudo que já está no índice
+        names = _git_names("ls-files", "-z", "--cached")
+    names += _git_names("ls-files", "-z", "--others", "--exclude-standard")
+    return list(dict.fromkeys(names))
+
+
+def _wanted(path: Path, lang: str | None, extra: set[str]) -> bool:
+    ext = path.suffix.lower()
+    return any(ext in EXTENSIONS[l] or ext in extra for l in ([lang] if lang else list(EXTENSIONS)))
 
 
 def _resolve_config_path(args, anchor: Path | None) -> Path | None:
@@ -350,6 +399,35 @@ def run(lang: str | None, argv: list[str] | None = None) -> int:
         print(f"criado: {target.resolve()}\nEdite as opções que quiser: ele vale para esta pasta e as subpastas.")
         return EXIT_OK
 
+    extra = {e.lower() if e.startswith(".") else "." + e.lower() for e in args.ext}
+
+    if args.changed or args.staged:
+        flag = "--staged" if args.staged else "--changed"
+        if paths == ["-"]:
+            err(f"{flag} não combina com a entrada padrão ('-')")
+            return EXIT_ERROR
+        try:
+            changed = _git_changed(args.staged)
+        except GitError as e:
+            err(f"{e}")
+            return EXIT_ERROR
+        scopes = [Path(x).resolve() for x in paths]  # se você também passou pastas/arquivos, vale só a interseção
+        picked = []
+        for name in changed:
+            fp = Path(name)
+            if not fp.is_file() or not _wanted(fp, lang, extra):
+                continue
+            real = fp.resolve()
+            if scopes and not any(real == sc or sc in real.parents for sc in scopes):
+                continue
+            picked.append(name)
+        if not picked:
+            if not args.quiet:
+                what = " ou ".join(LANG_NAMES[l] for l in ([lang] if lang else EXTENSIONS))
+                print(f"nenhum arquivo {what} {'preparado' if args.staged else 'alterado'} no git", file=sys.stderr)
+            return EXIT_OK
+        paths = picked
+
     cfg_cache: dict = {}
     anchor = Path(paths[0]) if paths and paths[0] != "-" and Path(paths[0]).exists() else Path.cwd()
     try:
@@ -370,8 +448,6 @@ def run(lang: str | None, argv: list[str] | None = None) -> int:
     if not paths:
         _concise_help(parser)
         return EXIT_ERROR
-
-    extra = {e.lower() if e.startswith(".") else "." + e.lower() for e in args.ext}
 
     # ---- entrada padrão
     if paths == ["-"]:
@@ -483,6 +559,9 @@ def run(lang: str | None, argv: list[str] | None = None) -> int:
         elif args.write:
             print(f"{_plural(written, 'arquivo formatado', 'arquivos formatados')}, "
                   f"{len(files) - written} sem alterações", file=sys.stderr)
+            if args.staged and written:
+                print("Os arquivos mudaram na pasta de trabalho, não no que estava preparado: "
+                      "rode 'git add' neles para incluir no commit.", file=sys.stderr)
     return exit_code
 
 

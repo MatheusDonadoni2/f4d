@@ -1,5 +1,8 @@
 # Changelog
 
+## [Não lançado]
+- Novo `--changed`: formata só os arquivos que o git mostra como alterados, preparados ou novos (`f4d --changed --write`). Novo `--staged`: só os preparados com `git add`, bom para o hook de pré-commit (`f4d --staged --check`). Se nada mudou, sai com 0.
+
 ## [0.2.0] — 2026-12-20
 - Ícone próprio no aplicativo, nos executáveis e no instalador.
 - O rodapé do editor diz "1 linha" no singular.
