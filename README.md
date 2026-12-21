@@ -16,8 +16,9 @@ Formata código **Delphi** e **SQL**, pela janela ou pela linha de comando, com 
 ## Recursos
 
 - **Duas abas**, DELPHI e SQL, com realce de sintaxe, números de linha e guias de indentação.
-- **70 opções** (39 Delphi, 31 SQL). Passe o mouse em qualquer uma e veja o **antes e depois**.
+- **72 opções** (41 Delphi, 31 SQL). Passe o mouse em qualquer uma e veja o **antes e depois**.
 - **Perfis:** crie os seus, importe e exporte em JSON. Só o perfil Padrão já vem pronto.
+- **SQL dentro do Delphi:** formata o SQL de `Query.SQL.Text := '...'`, `SQL.Add('...')`, `Format('...')` e escreve com `+` ou com `'''...'''` (Delphi 12).
 - **Linha de comando:** `f4d` (Delphi) e `fmtsql` (SQL) formatam pastas inteiras. [Todos os comandos](#comandos).
 - **Configuração por projeto:** um `formatador.json` na raiz vale para a pasta e as subpastas.
 - **Seguro:** se algo além de espaços, quebras de linha e maiúsculas mudar, devolve o original.

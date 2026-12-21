@@ -289,6 +289,27 @@
           },
           "additionalProperties": false
         },
+        "sql_strings": {
+          "type": "object",
+          "description": "SQL dentro de strings",
+          "properties": {
+            "format_sql_strings": {
+              "description": "Formatar o SQL dentro das strings. Formata, com as opções de SQL, o texto SQL que está em strings: Query.SQL.Text := '...', sequências de Query.SQL.Add('...'), ExecSQL, Format('...') e constantes com sql/query no nome. Partes que não são texto (IntToStr(X), QuotedStr(S)) e marcadores do Format (%s, %d) ficam onde estão. Só mexe em texto que começa com um comando SQL (select, insert, update…); se não puder garantir que o SQL continua igual, deixa como estava.",
+              "default": false,
+              "type": "boolean"
+            },
+            "sql_string_layout": {
+              "description": "Como escrever o SQL formatado. Concatenação: cada linha do SQL vira um pedaço entre aspas, unidos com +. Várias linhas: um literal ''' ... ''' (só no Delphi 12 e mais novos). 'Como o código já estava' mantém ''' onde o código já usa e usa + nos demais. Trechos com partes de código (IntToStr(X)) sempre usam +, porque o literal ''' não aceita código dentro.",
+              "default": "keep",
+              "enum": [
+                "keep",
+                "concat",
+                "multiline"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
         "file": {
           "type": "object",
           "description": "Arquivo",

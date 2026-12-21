@@ -44,6 +44,19 @@ def format_text(lang: str, text: str, config: Config | None = None, safety: bool
         return FormatResult(src, False, False, [f"erro interno ao formatar: {type(e).__name__}: {e}"])
 
     warnings: list[str] = []
+    sql_strings = lang == "delphi" and getattr(opts, "format_sql_strings", False)
+
+    def sql_pass(layout_text: str) -> tuple[str, list[str]]:
+        """Formata o SQL das strings e arruma o layout de novo; confere que o segundo layout só mexeu em espaços."""
+        from ..delphi.sqlstrings import rewrite
+        rewritten, notes = rewrite(layout_text, opts, cfg.options("sql"))
+        if rewritten == layout_text:
+            return layout_text, notes
+        final = fmt(rewritten, opts)
+        if signature(final) != signature(rewritten):
+            return layout_text, notes + ["SQL em strings não alterado: o layout final mudou mais que espaços"]
+        return final, notes
+
     if safety:
         skip = lang == "sql" and getattr(opts, "remove_comments", False)
         # begin/end inseridos pelo passo opcional contam como parte do "original" da comparação
@@ -53,13 +66,21 @@ def format_text(lang: str, text: str, config: Config | None = None, safety: bool
                 src, False, False,
                 ["a checagem de segurança detectou diferença nos tokens; o texto original foi mantido"],
             )
+        if sql_strings:
+            out, notes = sql_pass(out)
+            warnings += notes
         if not skip:
             try:
                 again = fmt(_normalize(out), opts)
+                if sql_strings:
+                    again = sql_pass(again)[0]
             except Exception:
                 again = out
             if again != out:
                 warnings.append("a formatação não é idempotente para este trecho (formatar duas vezes muda o resultado)")
+    if sql_strings and not safety:
+        out, notes = sql_pass(out)
+        warnings += notes
     return FormatResult(out, out != src, True, warnings)
 
 

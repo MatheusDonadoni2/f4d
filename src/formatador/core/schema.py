@@ -81,6 +81,7 @@ GROUP_LABELS = {
     "parentheses": "Parênteses e subconsultas",
     "case_expr": "Expressão CASE",
     "ddl": "CREATE TABLE / DDL",
+    "sql_strings": "SQL dentro de strings",
 }
 
 DELPHI_OPTIONS: list[Option] = [
@@ -156,6 +157,18 @@ DELPHI_OPTIONS: list[Option] = [
     # --- Comentários e diretivas
     _b("directives_at_column_zero", "comments", True, "Diretivas de compilação na coluna 0",
        "{$IFDEF}, {$ENDIF}… sozinhas na linha ficam coladas à esquerda."),
+    # --- SQL dentro de strings
+    _b("format_sql_strings", "sql_strings", False, "Formatar o SQL dentro das strings",
+       "Formata, com as opções de SQL, o texto SQL que está em strings: Query.SQL.Text := '...', sequências de "
+       "Query.SQL.Add('...'), ExecSQL, Format('...') e constantes com sql/query no nome. Partes que não são texto "
+       "(IntToStr(X), QuotedStr(S)) e marcadores do Format (%s, %d) ficam onde estão. Só mexe em texto que começa "
+       "com um comando SQL (select, insert, update…); se não puder garantir que o SQL continua igual, deixa como estava."),
+    _e("sql_string_layout", "sql_strings", "keep", "Como escrever o SQL formatado",
+       (("keep", "Como o código já estava"), ("concat", "Uma linha por pedaço, com +  ('...' +)"),
+        ("multiline", "Literal de várias linhas  ('''...''', Delphi 12+)")),
+       "Concatenação: cada linha do SQL vira um pedaço entre aspas, unidos com +. Várias linhas: um literal ''' ... ''' "
+       "(só no Delphi 12 e mais novos). 'Como o código já estava' mantém ''' onde o código já usa e usa + nos demais. "
+       "Trechos com partes de código (IntToStr(X)) sempre usam +, porque o literal ''' não aceita código dentro."),
     # --- Arquivo
     _e("line_ending", "file", "auto", "Fim de linha", EOL),
     _b("final_newline", "file", True, "Terminar o arquivo com uma quebra de linha"),

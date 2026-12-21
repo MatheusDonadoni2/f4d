@@ -102,8 +102,9 @@ def tokenize(src: str) -> list[Tok]:
                 m = _paren_comment_re.match(src, i)
                 kind = BLOCK_COMMENT
             end = m.end()
-        elif c == "'" and src.startswith("'''", i) and _only_ws_to_eol(src, i + 3):
-            close = re.compile(r"\n[ \t]*'''").search(src, i + 3)
+        elif c == "'" and (q := _quote_run(src, i)) >= 3 and q % 2 == 1 and _only_ws_to_eol(src, i + q):
+            # literal de várias linhas (Delphi 12): abre com um número ímpar de aspas (3, 5, 7…) no fim da linha
+            close = re.compile(r"\n[ \t]*" + "'" * q).search(src, i + q)
             end = close.end() if close else n
             kind = STRING
         elif c == "'" or (c == "#" and i + 1 < n and (src[i + 1].isdigit() or src[i + 1] == "$")):
@@ -140,6 +141,14 @@ def tokenize(src: str) -> list[Tok]:
                     i = stop
             prev_sig_text = text
     return toks
+
+
+def _quote_run(src: str, pos: int) -> int:
+    """Quantas aspas simples seguidas começam em ``pos``."""
+    j = pos
+    while j < len(src) and src[j] == "'":
+        j += 1
+    return j - pos
 
 
 def _only_ws_to_eol(src: str, pos: int) -> bool:

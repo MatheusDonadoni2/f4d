@@ -90,6 +90,23 @@ indentação · vírgula no fim/início da linha · SELECT um item por linha ou 
 largura de expressão em parênteses · `CASE` expandido/compacto · `CREATE TABLE` alinhado · linhas entre comandos ·
 `;` em linha própria · remover comentários. Execute `formatador --list-options` para a lista completa.
 
+## SQL dentro de strings Delphi
+
+Com *Formatar o SQL dentro das strings* ligada (padrão: desligada), o SQL que está em texto Delphi é formatado com as
+opções da aba SQL. Reconhece:
+
+- `Q.SQL.Text := '...' + '...'`, `CommandText`, e constantes ou variáveis com `sql`, `query`, `qry`, `consulta` ou `script` no nome;
+- sequências de `Q.SQL.Add('...')` seguidas, que viram um SQL só e voltam como várias chamadas `Add`;
+- `ExecSQL`, `Execute`, `Open`, `Format('...', [...])` e literais `'''...'''` do Delphi 12.
+
+*Como escrever o SQL formatado*: **Como o código já estava** (padrão) mantém `'''` onde já existe e usa `+` nos demais;
+**Uma linha por pedaço** usa `'...' +`; **Literal de várias linhas** usa `'''...'''` (só Delphi 12 ou mais novo).
+
+Garantias: partes de código (`IntToStr(X)`, `QuotedStr(S)`) e marcadores do `Format` (`%s`, `%d`) ficam onde estão, e trechos
+com código no meio sempre usam `+`, porque o `'''` não aceita código dentro. Só mexe em texto que começa com um comando SQL
+(`select`, `insert`, `update`…), nunca em comparações (`Q.SQL.Text = '...'`) nem em `ShowMessage`. Antes de trocar, confere
+que o SQL novo tem os mesmos tokens do antigo; se não tiver, deixa o trecho como estava e avisa.
+
 ## O que o formatador faz (e não faz)
 
 - Delphi: baseado em tokens + pilha de blocos (`begin/try/case/class/record/var…`), **sem árvore sintática completa**;

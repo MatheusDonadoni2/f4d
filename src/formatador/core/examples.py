@@ -98,6 +98,14 @@ DELPHI: dict[tuple[str, str], Example] = {
     ("alignment", "align_assignments"): Example("begin\nA := 1;\nNomeLongo := 2;\nB := 3;\nend."),
     ("alignment", "align_trailing_comments"): Example("begin\nA := 1; // um\nNomeLongo := 22; // dois\nend."),
     ("comments", "directives_at_column_zero"): Example("begin\nFoo;\n{$IFDEF DEBUG}\nLog;\n{$ENDIF}\nend."),
+    ("sql_strings", "format_sql_strings"): Example(
+        "begin\nQ.SQL.Text := 'select a from t where x = 1';\nShowMessage('Select an item from the list');\nend.",
+        note="Só o SQL é formatado; mensagens e outros textos ficam como estão."),
+    ("sql_strings", "sql_string_layout"): Example(
+        "begin\nQ.SQL.Text := 'select a, b from t where x = 1' + ' and y = 2';\n"
+        "R.SQL.Text := '''\n  select a from t where x = 1 and y = 2\n  ''';\nend.",
+        base={"sql_strings": {"format_sql_strings": True}},
+        note="No 'Como o código já estava', o primeiro trecho segue com + e o segundo segue com '''."),
     ("file", "line_ending"): Example(
         "begin\nFoo;\nend.", static={
             "auto": "Mantém o fim de linha que o arquivo já usa\n(CRLF no Windows, se o arquivo for novo).",
