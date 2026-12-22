@@ -176,13 +176,18 @@ class DelphiFormatter:
                     inside -= stack.pop()
 
     def _find_joins(self, lines: list[Line]) -> None:
-        """Acha listas de parâmetros que o usuário quebrou em várias linhas e que, juntas, passam da coluna máxima.
+        """Acha listas de parâmetros que o usuário quebrou em várias linhas e cujas quebras não valem.
 
-        Nelas as quebras do usuário não valem: o texto é reposicionado pela quebra padrão. Se a lista inteira cabe na
-        linha, as quebras do usuário continuam como estão."""
+        * Passam, juntas, da coluna máxima: o texto é reposicionado pela quebra padrão.
+        * Assinaturas de método que, juntas, cabem na coluna máxima: viram uma linha só
+          (``join_signature_when_fits``).
+
+        Chamadas que cabem na linha mantêm as quebras do usuário."""
         o = self.o
         limit = o.wrap_column
-        if not (limit and o.keep_user_breaks and getattr(o, "rewrap_long_user_breaks", True)):
+        rewrap = getattr(o, "rewrap_long_user_breaks", True)
+        fit = getattr(o, "join_signature_when_fits", True)
+        if not (limit and o.keep_user_breaks and (rewrap or fit)):
             return
         unit = 1 if o.use_tabs else o.indent_size
         stack: list[dict] = []
@@ -217,6 +222,9 @@ class DelphiFormatter:
                             width += len(self._cap(x))
                             prev = x
                     if width > limit:
+                        if rewrap:
+                            self._new_joins.add(e["tok"].pos)
+                    elif fit and e["kind"] == "sig":
                         self._new_joins.add(e["tok"].pos)
 
     # --------------------------------------------------------------- layout
@@ -1092,7 +1100,9 @@ class DelphiFormatter:
         rows: list[Row] = []
         limit = o.wrap_column
         prev_line: Line | None = None
+        starts: list[int] = []      # índice, em ``rows``, da primeira linha produzida por cada Line
         for ln in lines:
+            starts.append(len(rows))
             if ln.kind == "asm":
                 rows.append(Row(ln.text, 0, 0, "asm"))
                 prev_line = ln
@@ -1219,7 +1229,78 @@ class DelphiFormatter:
             else:
                 rows.append(Row(text, ln.indent, blank, "code", ln.align, colon_pos, assign_pos, comment_pos))
             prev_line = ln
+        if getattr(o, "blank_lines_around_wrapped_signature", False):
+            self._blank_around_signatures(lines, starts, rows)
         return rows
+
+    # ------------------------------- linhas em branco ao redor de assinaturas quebradas
+    _BODY_STARTERS = frozenset({"begin", "var", "const", "type", "label", "asm", "end", "forward"})
+
+    def _signature_groups(self, lines: list[Line]) -> list[tuple[int, int]]:
+        """Pares (primeira, última) de Lines de cada cabeçalho de rotina: de ``procedure/function/...`` até o ``;``."""
+        groups: list[tuple[int, int]] = []
+        n = len(lines)
+        i = 0
+        while i < n:
+            ln = lines[i]
+            w = self._first_word(ln)
+            second = ln.toks[1].low if len(ln.toks) > 1 and ln.toks[1].kind == IDENT else ""
+            if not (w in ROUTINE_WORDS or (w == "class" and second in ROUTINE_WORDS)):
+                i += 1
+                continue
+            depth = 0
+            j = i
+            end = None
+            while j < n and j - i < 60:
+                lj = lines[j]
+                if lj.kind != "code":
+                    break
+                for t in lj.toks:
+                    if t.kind == SYMBOL:
+                        if t.text in "([":
+                            depth += 1
+                        elif t.text in ")]":
+                            depth = max(depth - 1, 0)
+                if depth == 0 and lj.toks and lj.toks[-1].kind == SYMBOL and lj.toks[-1].text == ";":
+                    end = j
+                    break
+                j += 1
+            if end is None:
+                i += 1
+                continue
+            groups.append((i, end))
+            i = end + 1
+        return groups
+
+    def _blank_around_signatures(self, lines: list[Line], starts: list[int], rows: list[Row]) -> None:
+        """Linha em branco antes e depois de cabeçalhos de rotina que ocupam mais de uma linha."""
+        n = len(lines)
+        for a, b in self._signature_groups(lines):
+            stop = starts[b + 1] if b + 1 < n else len(rows)
+            if stop - starts[a] < 2:
+                continue                      # cabe em uma linha: nada a separar
+            ind = lines[a].indent
+            # antes: sobe pelos comentários de documentação colados na assinatura
+            p = a - 1
+            while p >= 0 and lines[p].kind == "comment" and lines[p].indent == ind:
+                p -= 1
+            if p >= 0 and lines[p].kind == "code" and lines[p].toks:
+                last = lines[p].toks[-1]
+                if last.kind == SYMBOL and last.text == ";":      # fim de uma instrução; 'private', 'class' etc. não têm ';'
+                    r = rows[starts[p + 1]]
+                    r.blank_before = max(r.blank_before, 1)
+            # depois: só quando vem outro membro, nunca o corpo da rotina nem o 'end' da classe
+            if any(lines[k].routine for k in range(a, b + 1)):
+                continue
+            q = b + 1
+            while q < n and lines[q].kind == "directive":
+                q += 1
+            if q >= n or lines[q].kind not in ("code", "comment") or lines[q].indent < ind:
+                continue
+            if self._first_word(lines[q]) in self._BODY_STARTERS:
+                continue
+            r = rows[starts[b + 1]]
+            r.blank_before = max(r.blank_before, 1)
 
     def _expand(self, text: str, pairs: list[dict], cands: list[int], ln_indent: int, limit: int):
         """Quebra depois do '(' e coloca um argumento (ou grupo de parâmetros) por linha, com o ')' em linha própria.

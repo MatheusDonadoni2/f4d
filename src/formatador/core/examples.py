@@ -102,6 +102,13 @@ DELPHI: dict[tuple[str, str], Example] = {
         "begin\nTotal := Calcular(ValorUm, ValorDois,\n       ValorTres, ValorQuatro,\n  ValorCinco, ValorSeis);\nend.",
         base={"line_breaks": {"wrap_column": 44}},
         note="Coluna máxima 44. Desligado: as quebras que você fez ficam, e a automática se soma a elas."),
+    ("line_breaks", "join_signature_when_fits"): Example(
+        "type\nTC = class\nprocedure Ver(A: Integer;\n      B: string;\n   C: Byte);\nend;",
+        note="Os parâmetros cabem na coluna máxima: ligado, a assinatura vira uma linha só."),
+    ("line_breaks", "blank_lines_around_wrapped_signature"): Example(
+        "type\nTC = class\nprocedure Curto;\nprocedure Gravar(const ANome: string; AValor: Double);\nprocedure Outro;\nend;",
+        base={"line_breaks": {"wrap_column": 40}},
+        note="Coluna máxima 40. Só a assinatura que ocupa mais de uma linha é separada."),
     ("sql_strings", "format_sql_strings"): Example(
         "begin\nQ.SQL.Text := 'select a from t where x = 1';\nShowMessage('Select an item from the list');\nend.",
         note="Só o SQL é formatado; mensagens e outros textos ficam como estão."),

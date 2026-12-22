@@ -169,6 +169,16 @@ usuário são ignoradas e o texto é reposicionado pela quebra padrão. O result
 método anônimo no meio não são mexidas. Desligada, as quebras do usuário continuam e a quebra automática se soma a elas.
 Nas assinaturas, a quebra automática também pode acontecer depois de `;`, não só de `,`.
 
+*Juntar os parâmetros da assinatura em uma linha quando cabem* (ligada por padrão): na declaração ou na implementação de
+um método, se os parâmetros estavam em várias linhas mas, juntos, cabem na coluna de quebra, a assinatura vira uma linha
+só. Se não couberem, vale a opção anterior. Chamadas que cabem na linha continuam com as quebras que você fez. Assinaturas
+com comentário ou diretiva no meio não mudam, e com a coluna de quebra em 0 nada é juntado.
+
+*Linha em branco antes e depois de assinatura quebrada em várias linhas* (desligada por padrão): separa do código vizinho
+a declaração (ou o cabeçalho da implementação) de um método cujos parâmetros ocupam mais de uma linha. Não coloca linha em
+branco logo depois de `private`/`public`, nem antes do `end` da classe, nem entre o cabeçalho e o `begin` ou `var` do
+corpo, e um comentário colado na assinatura vai junto com ela.
+
 ## Layout do `case`
 
 Com *Indentar rótulos do case* e *begin do ramo do case alinhado ao rótulo* ligadas (padrão), o `case` sai assim: o

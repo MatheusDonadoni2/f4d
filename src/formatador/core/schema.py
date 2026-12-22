@@ -124,7 +124,18 @@ DELPHI_OPTIONS: list[Option] = [
     _b("rewrap_long_user_breaks", "line_breaks", True, "Refazer as quebras do usuário em listas que passam da coluna máxima",
        "Se os parâmetros de uma chamada ou assinatura já estavam quebrados em várias linhas, mas juntos passam da "
        "coluna de quebra, as quebras do usuário são ignoradas e o texto é reposicionado pela quebra padrão. Se a lista "
-       "cabe na linha, as quebras do usuário ficam como estão. Só vale com 'Manter quebras de linha existentes' ligada."),
+       "cabe na linha, as quebras do usuário ficam como estão (nas assinaturas, veja a opção seguinte). Só vale com "
+       "'Manter quebras de linha existentes' ligada."),
+    _b("join_signature_when_fits", "line_breaks", True, "Juntar os parâmetros da assinatura em uma linha quando cabem",
+       "Se os parâmetros de uma declaração ou implementação de método estão em várias linhas mas, juntos, cabem na "
+       "coluna de quebra, a assinatura vira uma linha só. Se não couberem, vale a opção anterior. Só vale com "
+       "'Manter quebras de linha existentes' ligada e com a coluna de quebra diferente de 0. Assinaturas com "
+       "comentário ou diretiva no meio não mudam."),
+    _b("blank_lines_around_wrapped_signature", "line_breaks", False,
+       "Linha em branco antes e depois de assinatura quebrada em várias linhas",
+       "Separa do código vizinho a declaração (ou o cabeçalho da implementação) de um método cujos parâmetros ficam "
+       "em mais de uma linha. Não coloca linha em branco logo depois de 'private', 'public' etc., nem antes do 'end' "
+       "da classe, nem entre o cabeçalho e o 'begin' ou 'var' do corpo."),
     _b("wrap_call_args_one_per_line", "line_breaks", False, "Um argumento por linha ao passar da coluna máxima",
        "Se uma chamada passar da coluna de quebra, quebra depois do '(' e coloca cada argumento em uma linha, "
        "com o ')' em linha própria. Chamadas que cabem na linha não mudam. Um '(' que já tem quebra depois dele "
