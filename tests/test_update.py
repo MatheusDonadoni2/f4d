@@ -85,6 +85,25 @@ def test_install_kind(tmp_path):
     assert update.install_kind(str(exe), frozen=True) == "installer"
 
 
+def test_install_kind_com_o_layout_real_do_instalador(tmp_path):
+    """O desinstalador fica em {app}; o f4d.exe em {app}\\cli e o Formatador.exe em {app}\\app."""
+    (tmp_path / "unins000.exe").write_bytes(b"x")
+    for sub in ("cli", "app"):
+        (tmp_path / sub).mkdir()
+        exe = tmp_path / sub / "f4d.exe"
+        exe.write_bytes(b"x")
+        assert update.install_kind(str(exe), frozen=True) == "installer"
+
+
+def test_install_kind_nao_confunde_avulso_ao_lado_de_outro_desinstalador(tmp_path):
+    """Um f4d.exe avulso numa subpasta qualquer de um programa que tem desinstalador continua avulso."""
+    (tmp_path / "unins000.exe").write_bytes(b"x")
+    (tmp_path / "bin").mkdir()
+    exe = tmp_path / "bin" / "f4d.exe"
+    exe.write_bytes(b"x")
+    assert update.install_kind(str(exe), frozen=True) == "standalone"
+
+
 # ------------------------------------------------------------------ servidor falso
 
 SETUP = b"MZ falso instalador " * 1000

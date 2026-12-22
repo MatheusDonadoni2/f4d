@@ -195,7 +195,9 @@ def install_kind(executable: str | None = None, frozen: bool | None = None) -> s
     if not (getattr(sys, "frozen", False) if frozen is None else frozen):
         return "source"
     folder = Path(executable or sys.executable).resolve().parent
-    return "installer" if any(folder.glob("unins*.exe")) else "standalone"
+    # O instalador põe o f4d.exe em {app}\cli e o Formatador.exe em {app}\app; o desinstalador fica em {app}.
+    roots = [folder] + ([folder.parent] if folder.name.lower() in ("cli", "app") else [])
+    return "installer" if any(any(r.glob("unins*.exe")) for r in roots) else "standalone"
 
 
 def launch_installer(path: Path) -> None:
