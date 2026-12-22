@@ -88,11 +88,12 @@ def test_sql_add_pode_virar_literal_de_varias_linhas():
     src = "begin\n  Q.SQL.Add('select a from t');\n  Q.SQL.Add('where x = 1 and y = 2');\nend.\n"
     assert out(src, "multiline") == (
         "begin\n"
-        "  Q.SQL.Add('''\n"
-        "    SELECT a\n"
-        "    FROM t\n"
-        "    WHERE x = 1\n"
-        "        AND y = 2\n"
+        "  Q.SQL.Add(\n"
+        "    '''\n"
+        "      SELECT a\n"
+        "      FROM t\n"
+        "      WHERE x = 1\n"
+        "          AND y = 2\n"
         "    ''');\n"
         "end.\n")
 
@@ -101,8 +102,8 @@ def test_constante_e_variavel_com_nome_de_sql():
     src = ("const\n  SQL_LISTA = 'select codigo, descricao from produtos where ativo = 1';\n  Titulo = 'select a from t where x = 1';\n"
            "begin\n  sQuery := 'update t set a = 1, b = 2 where id = 3';\nend.\n")
     res = out(src, "multiline")
-    assert "SQL_LISTA = '''" in res and "FROM produtos" in res
-    assert "sQuery := '''" in res and "UPDATE t" in res
+    assert "SQL_LISTA =\n    '''\n" in res and "FROM produtos" in res
+    assert "sQuery :=\n    '''\n" in res and "UPDATE t" in res
     assert "Titulo = 'select a from t where x = 1';" in res        # nome sem sql/query: não mexe
 
 
@@ -145,7 +146,7 @@ def test_comentario_de_linha_nao_engole_o_resto():
     src = "begin\n  Q.SQL.Text := 'select a -- pega a' + #13#10 + 'from t where x = 1 and y = 2';\nend.\n"
     concat = out(src, "concat")
     assert "-- pega a'#13#10 +" in concat                           # a quebra fica explícita
-    assert "-- pega a\n    FROM t" in out(src, "multiline")
+    assert "-- pega a\n      FROM t" in out(src, "multiline")
 
 
 # ------------------------------------------------------------------ o que NÃO deve mexer
@@ -183,14 +184,14 @@ def test_manter_respeita_o_que_ja_existe():
            "  R.SQL.Text := '''\n    select a from t where x = 1 and y = 2\n    ''';\nend.\n")
     res = out(src, "keep")
     assert "Q.SQL.Text :=\n    'SELECT a ' +" in res
-    assert "R.SQL.Text := '''\n    SELECT a\n" in res
+    assert "R.SQL.Text :=\n    '''\n      SELECT a\n" in res
 
 
 def test_literal_usa_mais_aspas_quando_o_sql_tem_aspas_triplas():
     src = "begin\n  Q.SQL.Text := 'select ''''''a'''''' from t where x = 1 and y = 2';\nend.\n"
     res = out(src, "multiline")
     assert "'''''\n" in res                                        # 5 aspas na abertura
-    assert decode_literal(res.split(":= ", 1)[1].split(";\nend")[0]) is not None
+    assert decode_literal(res.split(":=", 1)[1].split(";\nend")[0].strip()) is not None
 
 
 def test_sql_de_uma_linha_continua_em_uma_linha():
@@ -210,7 +211,7 @@ def test_tabs_e_entrada_crlf():
     cfg.data["delphi"]["sql_strings"].update(format_sql_strings=True, sql_string_layout="multiline")
     cfg.data["delphi"]["indentation"]["use_tabs"] = True
     res = format_text("delphi", lf, cfg).text
-    assert "\n\t\tSELECT a\n" in res
+    assert "\n\t\t'''\n\t\t\tSELECT a\n" in res
     assert "\n\t\t''';\nend." in res
     assert format_text("delphi", lf.replace("\n", "\r\n"), cfg).text == res     # CRLF na entrada dá o mesmo resultado
 
@@ -265,3 +266,59 @@ def test_arvore_de_exemplos_continua_igual_ao_ligar_a_opcao():
             assert res.ok, (p.name, res.warnings)
             assert not [w for w in res.warnings if "alterado" not in w], (p.name, res.warnings)
             assert format_text("delphi", res.text, cfg).text == res.text, p.name
+
+
+# ------------------------------------------------------------------ formato do literal ''' (modelo do usuário)
+
+def test_literal_fica_inteiro_na_linha_de_baixo_com_recuo_dentro_e_fora():
+    """const X =  /  ''' um nível dentro  /  SQL mais um nível  /  ''' de fecho alinhado ao de abertura."""
+    src = "const\n  SQL_EXEMPLO = 'select coluna_1, coluna_2 from teste where teste_1 = :teste';\n"
+    assert out(src, "multiline") == (
+        "const\n"
+        "  SQL_EXEMPLO =\n"
+        "    '''\n"
+        "      SELECT\n"
+        "          coluna_1,\n"
+        "          coluna_2\n"
+        "      FROM teste\n"
+        "      WHERE teste_1 = :teste\n"
+        "    ''';\n")
+
+
+def test_literal_em_chamada_tambem_vai_para_a_linha_de_baixo():
+    src = "begin\n  Q.SQL.Text := Format('update t set a = %s where id = %d and b = 1', [A, B]);\nend.\n"
+    assert out(src, "multiline") == (
+        "begin\n"
+        "  Q.SQL.Text := Format(\n"
+        "    '''\n"
+        "      UPDATE t\n"
+        "      SET a = %s\n"
+        "      WHERE id = %d\n"
+        "          AND b = 1\n"
+        "    ''', [A, B]);\n"
+        "end.\n")
+
+
+_ALINHAR = ("const\n  SQL_S = 'select a, b from t where x = 1 and y = 2';\nbegin\n  with Q do\n  begin\n    if X then\n"
+            "      SQL.Text := 'select a from t where x = 1 and y = 2';\n  end;\nend.\n")
+
+
+@pytest.mark.parametrize("indent", [
+    {}, {"indent_size": 4}, {"use_tabs": True}, {"continuation_indent": 2}, {"continuation_indent": 0},
+    {"indent_size": 4, "continuation_indent": 2}, {"use_tabs": True, "continuation_indent": 2}])
+def test_abertura_e_fecho_ficam_alinhados_em_qualquer_recuo(indent):
+    cfg = Config.default()
+    cfg.data["delphi"]["sql_strings"].update(format_sql_strings=True, sql_string_layout="multiline")
+    cfg.data["delphi"]["indentation"].update(indent)
+    res = format_text("delphi", _ALINHAR, cfg)
+    assert res.ok and not res.warnings, res.warnings
+    achou = 0
+    for t in tokenize(res.text):
+        if t.kind == STRING and "\n" in t.text:
+            achou += 1
+            antes = res.text[res.text.rfind("\n", 0, t.pos) + 1:t.pos]
+            fecho = t.text.split("\n")[-1]
+            assert antes.strip() == "", "o ''' de abertura precisa começar a própria linha"
+            assert antes == fecho[:len(fecho) - len(fecho.lstrip())], (antes, fecho)
+    assert achou == 2
+    assert format_text("delphi", res.text, cfg).text == res.text

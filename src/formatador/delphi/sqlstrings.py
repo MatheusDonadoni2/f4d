@@ -153,13 +153,25 @@ def _encode_lit(text: str) -> str:
     return "".join(parts) or "''"
 
 
-def _multiline_literal(lines: list[str], indent: str) -> str:
+def _multiline_block(lines: list[str], open_indent: str, unit: str) -> str:
+    """Literal ``'''…'''`` escrito por inteiro nas linhas de baixo.
+
+    ::
+
+        <open_indent>'''
+        <open_indent><unit>SELECT …
+        <open_indent>'''
+
+    O ``'''`` de fechamento fica alinhado ao de abertura; o SQL entra um nível dentro. Como o Delphi tira da string o
+    recuo do fechamento, cada linha do valor começa com ``unit`` (inofensivo no SQL).
+    """
     content = "\n".join(lines)
     run = max((len(m.group(0)) for m in re.finditer(r"'+", content)), default=0)
     n = 3 if run < 3 else (run + 1 if (run + 1) % 2 == 1 else run + 2)
     q = "'" * n
-    body = "\n".join((indent + ln) if ln.strip() else "" for ln in lines)
-    return f"{q}\n{body}\n{indent}{q}"
+    inner = open_indent + unit
+    body = "\n".join((inner + ln) if ln.strip() else "" for ln in lines)
+    return f"{open_indent}{q}\n{body}\n{open_indent}{q}"
 
 
 # ---------------------------------------------------------------- cadeias de strings
@@ -374,6 +386,7 @@ def rewrite(text: str, opts: SimpleNamespace, sql_opts: SimpleNamespace) -> tupl
     n = len(toks)
     layout = getattr(opts, "sql_string_layout", "keep")
     unit = _unit(opts)
+    cont = max(int(getattr(opts, "continuation_indent", 1)), 0)   # níveis de recuo das linhas de continuação
     edits: list[tuple[int, int, str]] = []
     notes: list[str] = []
 
@@ -448,7 +461,9 @@ def rewrite(text: str, opts: SimpleNamespace, sql_opts: SimpleNamespace) -> tupl
                     use_ml = (layout == "multiline" or (layout == "keep" and multiline_in)) and not block.exprs
                     if use_ml and len(parts) > 1:
                         body = ["".join(v for _, v in p_) for p_ in parts]
-                        new = f"{callee}{_multiline_literal(body, indent + unit)});"
+                        open_indent = indent + unit * cont
+                        block_text = _multiline_block(body, open_indent, unit)
+                        new = f"{callee}\n{block_text});"
                     else:
                         new = ("\n" + indent).join(f"{callee}{_code(p_)});" for p_ in parts)
                     # prova: ler de volta cada linha e comparar com o SQL formatado
@@ -470,7 +485,7 @@ def rewrite(text: str, opts: SimpleNamespace, sql_opts: SimpleNamespace) -> tupl
                             back.append(re.sub(r"ZZF4DE\d+ZZ", renum, rb))
                         ok = ok and sql_signature("\n".join(back)) == sql_signature(block.restore_specs(out))
                     else:
-                        dec = decode_literal(new[len(callee):-2])
+                        dec = decode_literal(block_text[len(open_indent):])
                         ok = dec is not None and sql_signature(dec) == sql_signature(block.restore_specs(out))
                     if ok:
                         edits.append((toks[start].pos, toks[cur].end, new))
@@ -500,8 +515,10 @@ def rewrite(text: str, opts: SimpleNamespace, sql_opts: SimpleNamespace) -> tupl
             code = _code(parts[0])
             new = lead + code
         elif use_ml:
-            code = _multiline_literal(["".join(v for _, v in p_) for p_ in parts], indent + unit)
-            new = lead + code
+            open_indent = indent + unit * cont
+            block_text = _multiline_block(["".join(v for _, v in p_) for p_ in parts], open_indent, unit)
+            code = block_text[len(open_indent):]
+            new = "\n" + block_text
         else:
             frags = []
             for idx, p_ in enumerate(parts):

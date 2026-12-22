@@ -1,5 +1,8 @@
 # Changelog
 
+## [Não lançado]
+- O SQL escrito como literal `'''...'''` agora fica por inteiro nas linhas de baixo: o `'''` um nível dentro da instrução, o SQL mais um nível e o `'''` de fechamento alinhado ao de abertura (antes o `'''` ficava na linha do `:=` ou do `(`). Vale para atribuições, constantes e argumentos (`Add`, `Format`, `Open`).
+
 ## [0.3.0] — 2026-12-21
 - Novo `f4d update`: atualiza o programa pela linha de comando. `--check` só diz se há versão nova; sem ele baixa o instalador da Release, confere o hash com o `SHA256SUMS.txt` e roda o instalador, depois de perguntar (`-y` não pergunta). Só quem instalou pelo instalador se atualiza sozinho; as outras cópias recebem o aviso e o link.
 - **SQL dentro de strings Delphi** (opção nova, desligada por padrão): formata, com as opções de SQL, o texto de `Q.SQL.Text := '...' + '...'`, sequências de `Q.SQL.Add('...')`, `ExecSQL`, `Format('...')` e constantes com `sql`/`query` no nome. Partes de código e marcadores do `Format` ficam no lugar, e o trecho só é trocado se o SQL tiver os mesmos tokens de antes.

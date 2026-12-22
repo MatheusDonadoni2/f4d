@@ -167,7 +167,9 @@ DELPHI_OPTIONS: list[Option] = [
        (("keep", "Como o código já estava"), ("concat", "Uma linha por pedaço, com +  ('...' +)"),
         ("multiline", "Literal de várias linhas  ('''...''', Delphi 12+)")),
        "Concatenação: cada linha do SQL vira um pedaço entre aspas, unidos com +. Várias linhas: um literal ''' ... ''' "
-       "(só no Delphi 12 e mais novos). 'Como o código já estava' mantém ''' onde o código já usa e usa + nos demais. "
+       "(só no Delphi 12 e mais novos), escrito por inteiro nas linhas de baixo: o ''' um nível dentro da instrução, "
+       "o SQL mais um nível e o ''' de fechamento alinhado ao de abertura. "
+       "'Como o código já estava' mantém ''' onde o código já usa e usa + nos demais. "
        "Trechos com partes de código (IntToStr(X)) sempre usam +, porque o literal ''' não aceita código dentro."),
     # --- Arquivo
     _e("line_ending", "file", "auto", "Fim de linha", EOL),

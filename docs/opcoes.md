@@ -109,6 +109,19 @@ opções da aba SQL. Reconhece:
 
 *Como escrever o SQL formatado*: **Como o código já estava** (padrão) mantém `'''` onde já existe e usa `+` nos demais;
 **Uma linha por pedaço** usa `'...' +`; **Literal de várias linhas** usa `'''...'''` (só Delphi 12 ou mais novo).
+O literal vai por inteiro nas linhas de baixo: o `'''` um nível dentro da instrução, o SQL mais um nível, e o `'''` de fechamento alinhado ao de abertura:
+
+```pascal
+const
+  SQL_EXEMPLO =
+    '''
+      SELECT
+          COLUNA_1,
+          COLUNA_2
+      FROM TESTE
+      WHERE TESTE_1 = :TESTE
+    ''';
+```
 
 Garantias: partes de código (`IntToStr(X)`, `QuotedStr(S)`) e marcadores do `Format` (`%s`, `%d`) ficam onde estão, e trechos
 com código no meio sempre usam `+`, porque o `'''` não aceita código dentro. Só mexe em texto que começa com um comando SQL
