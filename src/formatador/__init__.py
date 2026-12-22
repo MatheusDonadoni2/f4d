@@ -4,4 +4,4 @@ from .core.engine import FormatResult, format_text, format_delphi, format_sql
 from .core.config import Config
 
 __all__ = ["Config", "FormatResult", "format_text", "format_delphi", "format_sql"]
-__version__ = "0.4.0"
+__version__ = "0.5.0"

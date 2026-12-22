@@ -1,6 +1,6 @@
 # Changelog
 
-## [Não lançado]
+## [0.5.0] — 2026-12-22
 - Nova opção *Juntar os parâmetros da assinatura em uma linha quando cabem* (ligada por padrão): declarações e implementações de método cujos parâmetros estavam em várias linhas, mas cabem na coluna máxima, viram uma linha só. Antes as quebras do usuário ficavam mesmo quando tudo cabia. Para manter o comportamento antigo, desligue a opção.
 - Nova opção *Linha em branco antes e depois de assinatura quebrada em várias linhas* (desligada por padrão): separa do código vizinho o método cujos parâmetros ocupam mais de uma linha, sem linha em branco logo depois de `private`, antes do `end` da classe ou entre o cabeçalho e o corpo.
 - Corrige o `f4d update` em cópias feitas pelo instalador: ele achava que o `f4d.exe` era o avulso e recusava atualizar, porque procurava o desinstalador só na pasta `cli`. Agora também olha a pasta do programa. Quem já tem a 0.4.0 ou anterior instalada precisa rodar o instalador novo uma vez; dali em diante o `f4d update` funciona.
