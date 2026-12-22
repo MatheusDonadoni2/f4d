@@ -129,25 +129,95 @@ class DelphiFormatter:
         self.o = options
         self._marks: set[int] = set()   # posições de '(' que devem ser expandidos (um argumento por linha)
         self._new_marks: set[int] = set()
+        self._joins: set[int] = set()   # posições de '(' cujas quebras do usuário devem ser ignoradas (lista longa demais)
+        self._new_joins: set[int] = set()
 
     # ------------------------------------------------------------------ API
     def format(self, text: str) -> str:
         if not tokenize(text):
             return ""
         self._marks = set()
+        self._joins = set()
         # A renderização sabe o tamanho real das linhas: quando acha um '(' que precisa ser expandido e que não
-        # fecha na própria linha (ex.: método anônimo de várias linhas), marca-o e o layout é refeito.
+        # fecha na própria linha (ex.: método anônimo de várias linhas), marca-o e o layout é refeito. O mesmo vale
+        # para listas de parâmetros que o usuário já quebrou à mão mas que, juntas, passam da coluna máxima.
         for _ in range(8):
             self._new_marks = set()
+            self._new_joins = set()
             toks = tokenize(text)
+            self._apply_joins(toks)
             lines = self._layout(toks)
+            self._find_joins(lines)
             self._blank_around_blocks(lines)
             rows = self._render(lines)
-            if not self._new_marks - self._marks:
+            if not (self._new_marks - self._marks) and not (self._new_joins - self._joins):
                 break
             self._marks |= self._new_marks
+            self._joins |= self._new_joins
         self._align(rows)
         return self._emit(rows)
+
+    # ------------------------------------------------- listas longas com quebras do usuário
+    def _apply_joins(self, toks: list[Tok]) -> None:
+        """Ignora as quebras de linha do usuário dentro dos '(' marcados em ``_joins``."""
+        if not self._joins:
+            return
+        stack: list[bool] = []
+        inside = 0
+        for t in toks:
+            if inside and t.nl_before and t.kind not in COMMENT_KINDS:
+                t.nl_before = 0
+            if t.kind == SYMBOL:
+                if t.text == "(":
+                    joined = t.pos in self._joins
+                    stack.append(joined)
+                    inside += joined
+                elif t.text == ")" and stack:
+                    inside -= stack.pop()
+
+    def _find_joins(self, lines: list[Line]) -> None:
+        """Acha listas de parâmetros que o usuário quebrou em várias linhas e que, juntas, passam da coluna máxima.
+
+        Nelas as quebras do usuário não valem: o texto é reposicionado pela quebra padrão. Se a lista inteira cabe na
+        linha, as quebras do usuário continuam como estão."""
+        o = self.o
+        limit = o.wrap_column
+        if not (limit and o.keep_user_breaks and getattr(o, "rewrap_long_user_breaks", True)):
+            return
+        unit = 1 if o.use_tabs else o.indent_size
+        stack: list[dict] = []
+        for li, ln in enumerate(lines):
+            if ln.kind != "code" or ln.list_item:
+                for e in stack:
+                    e["bad"] = True
+                continue
+            for k, t in enumerate(ln.toks):
+                if (t.kind in COMMENT_KINDS or (t.kind == IDENT and t.low in ("begin", "end", "asm"))
+                        or (t.kind == STRING and "\n" in t.text)):   # literal de várias linhas não se reposiciona
+                    for e in stack:
+                        e["bad"] = True
+                if t.kind != SYMBOL:
+                    continue
+                if t.text == "(":
+                    stack.append({"tok": t, "li": li, "kind": _paren_kind(ln.toks, k), "bad": False})
+                elif t.text == ")" and stack:
+                    e = stack.pop()
+                    if (e["li"] == li or e["bad"] or e["kind"] not in ("call", "sig")
+                            or e["tok"].pos in self._joins):
+                        continue
+                    group = lines[e["li"]:li + 1]
+                    if not all(g.kind == "code" and not g.list_item for g in group):
+                        continue
+                    width = group[0].indent * unit
+                    prev = None
+                    for g in group:
+                        for x in g.toks:
+                            if prev is not None and (self._need_space(prev, x) or self._merges(prev, x)):
+                                width += 1
+                            width += len(self._cap(x))
+                            prev = x
+                    if width > limit:
+                        self._new_joins.add(e["tok"].pos)
 
     # --------------------------------------------------------------- layout
     def _find_generics(self, toks: list[Tok]) -> None:
@@ -1115,7 +1185,8 @@ class DelphiFormatter:
                         pr = pstack[-1]
                         if (tx == "," and pr["kind"] == "call") or (tx == ";" and pr["kind"] == "sig"):
                             pr["seps"].append(pos)
-                if t.kind == SYMBOL and t.text == ",":
+                if t.kind == SYMBOL and (t.text == "," or (
+                        t.text == ";" and pstack and pstack[-1] is not None and pstack[-1]["kind"] == "sig")):
                     cands.append(pos)
                 prev_tok = t
             text = "".join(parts)

@@ -98,6 +98,10 @@ DELPHI: dict[tuple[str, str], Example] = {
     ("alignment", "align_assignments"): Example("begin\nA := 1;\nNomeLongo := 2;\nB := 3;\nend."),
     ("alignment", "align_trailing_comments"): Example("begin\nA := 1; // um\nNomeLongo := 22; // dois\nend."),
     ("comments", "directives_at_column_zero"): Example("begin\nFoo;\n{$IFDEF DEBUG}\nLog;\n{$ENDIF}\nend."),
+    ("line_breaks", "rewrap_long_user_breaks"): Example(
+        "begin\nTotal := Calcular(ValorUm, ValorDois,\n       ValorTres, ValorQuatro,\n  ValorCinco, ValorSeis);\nend.",
+        base={"line_breaks": {"wrap_column": 44}},
+        note="Coluna máxima 44. Desligado: as quebras que você fez ficam, e a automática se soma a elas."),
     ("sql_strings", "format_sql_strings"): Example(
         "begin\nQ.SQL.Text := 'select a from t where x = 1';\nShowMessage('Select an item from the list');\nend.",
         note="Só o SQL é formatado; mensagens e outros textos ficam como estão."),

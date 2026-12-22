@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Não lançado]
+- Nova opção *Refazer as quebras do usuário em listas que passam da coluna máxima* (ligada por padrão): parâmetros de chamadas e assinaturas que já estavam quebrados à mão, mas que juntos passam da coluna de quebra, são reposicionados pela quebra padrão em vez de somar a quebra automática às do usuário. Listas que cabem na linha, ou que têm comentário, diretiva ou método anônimo no meio, não mudam. Nas assinaturas, a quebra automática também pode cair depois de `;`.
 - O SQL escrito como literal `'''...'''` agora fica por inteiro nas linhas de baixo: o `'''` um nível dentro da instrução, o SQL mais um nível e o `'''` de fechamento alinhado ao de abertura (antes o `'''` ficava na linha do `:=` ou do `(`). Vale para atribuições, constantes e argumentos (`Add`, `Format`, `Open`).
 
 ## [0.3.0] — 2026-12-21

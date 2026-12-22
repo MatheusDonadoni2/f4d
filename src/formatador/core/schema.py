@@ -121,6 +121,10 @@ DELPHI_OPTIONS: list[Option] = [
     _b("blank_line_before_routine", "line_breaks", True, "Linha em branco antes de cada procedure/function"),
     _i("wrap_column", "line_breaks", 120, "Coluna de quebra automática (0 = desligada)",
        "Linhas maiores são quebradas após vírgulas.", 0, 400),
+    _b("rewrap_long_user_breaks", "line_breaks", True, "Refazer as quebras do usuário em listas que passam da coluna máxima",
+       "Se os parâmetros de uma chamada ou assinatura já estavam quebrados em várias linhas, mas juntos passam da "
+       "coluna de quebra, as quebras do usuário são ignoradas e o texto é reposicionado pela quebra padrão. Se a lista "
+       "cabe na linha, as quebras do usuário ficam como estão. Só vale com 'Manter quebras de linha existentes' ligada."),
     _b("wrap_call_args_one_per_line", "line_breaks", False, "Um argumento por linha ao passar da coluna máxima",
        "Se uma chamada passar da coluna de quebra, quebra depois do '(' e coloca cada argumento em uma linha, "
        "com o ')' em linha própria. Chamadas que cabem na linha não mudam. Um '(' que já tem quebra depois dele "

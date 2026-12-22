@@ -160,6 +160,11 @@
               "minimum": 0,
               "maximum": 400
             },
+            "rewrap_long_user_breaks": {
+              "description": "Refazer as quebras do usuário em listas que passam da coluna máxima. Se os parâmetros de uma chamada ou assinatura já estavam quebrados em várias linhas, mas juntos passam da coluna de quebra, as quebras do usuário são ignoradas e o texto é reposicionado pela quebra padrão. Se a lista cabe na linha, as quebras do usuário ficam como estão. Só vale com 'Manter quebras de linha existentes' ligada.",
+              "default": true,
+              "type": "boolean"
+            },
             "wrap_call_args_one_per_line": {
               "description": "Um argumento por linha ao passar da coluna máxima. Se uma chamada passar da coluna de quebra, quebra depois do '(' e coloca cada argumento em uma linha, com o ')' em linha própria. Chamadas que cabem na linha não mudam. Um '(' que já tem quebra depois dele continua com um argumento por linha.",
               "default": false,

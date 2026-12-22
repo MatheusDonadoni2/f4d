@@ -162,6 +162,13 @@ mantém o resultado estável ao formatar de novo. Isso só vale com *Manter queb
 chamada com método anônimo de várias linhas como argumento, a expansão acontece quando a primeira linha da chamada
 (até o método anônimo) passa da coluna de quebra.
 
+*Refazer as quebras do usuário em listas que passam da coluna máxima* (ligada por padrão): se os parâmetros de uma
+chamada ou assinatura já estavam quebrados em várias linhas, mas, juntos, passam da coluna de quebra, as quebras do
+usuário são ignoradas e o texto é reposicionado pela quebra padrão. O resultado é o mesmo de quem nunca quebrou a lista
+à mão. Se a lista cabe na linha, as quebras do usuário ficam como estão. Listas com comentário, diretiva `{$IFDEF}` ou
+método anônimo no meio não são mexidas. Desligada, as quebras do usuário continuam e a quebra automática se soma a elas.
+Nas assinaturas, a quebra automática também pode acontecer depois de `;`, não só de `,`.
+
 ## Layout do `case`
 
 Com *Indentar rótulos do case* e *begin do ramo do case alinhado ao rótulo* ligadas (padrão), o `case` sai assim: o
